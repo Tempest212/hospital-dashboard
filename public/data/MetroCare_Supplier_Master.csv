@@ -1,0 +1,26 @@
+Supplier_ID,Supplier_Name,Supplier_Category,City,State,Contact_Person,Supplier_Status,Average_Lead_Time_Days,Payment_Terms
+SUP001,Fictional Medical Supplier 1,Consumables,Thane,Maharashtra,Contact 1,Active,2,Net 30
+SUP002,Fictional Medical Supplier 2,Devices,Mumbai,Maharashtra,Contact 2,Active,12,Net 30
+SUP003,Fictional Medical Supplier 3,Devices,Thane,Maharashtra,Contact 3,Active,6,Net 45
+SUP004,Fictional Medical Supplier 4,Consumables,Mumbai,Maharashtra,Contact 4,Active,7,Net 30
+SUP005,Fictional Medical Supplier 5,Medicines,Mumbai,Maharashtra,Contact 5,Active,5,Net 30
+SUP006,Fictional Medical Supplier 6,Consumables,Mumbai,Maharashtra,Contact 6,Active,10,Net 15
+SUP007,Fictional Medical Supplier 7,Devices,Mumbai,Maharashtra,Contact 7,Active,8,Net 45
+SUP008,Fictional Medical Supplier 8,Medicines,Mumbai,Maharashtra,Contact 8,Active,7,Net 30
+SUP009,Fictional Medical Supplier 9,Medicines,Pune,Maharashtra,Contact 9,Active,3,Net 45
+SUP010,Fictional Medical Supplier 10,Devices,Nashik,Maharashtra,Contact 10,Active,2,Net 45
+SUP011,Fictional Medical Supplier 11,Devices,Mumbai,Maharashtra,Contact 11,Active,10,Net 30
+SUP012,Fictional Medical Supplier 12,Medicines,Nashik,Maharashtra,Contact 12,Active,14,Net 45
+SUP013,Fictional Medical Supplier 13,Medicines,Thane,Maharashtra,Contact 13,Active,6,Net 30
+SUP014,Fictional Medical Supplier 14,Consumables,Pune,Maharashtra,Contact 14,Active,9,Net 15
+SUP015,Fictional Medical Supplier 15,Medicines,Mumbai,Maharashtra,Contact 15,Active,11,Net 15
+SUP016,Fictional Medical Supplier 16,Devices,Nashik,Maharashtra,Contact 16,Active,2,Net 15
+SUP017,Fictional Medical Supplier 17,Devices,Thane,Maharashtra,Contact 17,Active,7,Net 45
+SUP018,Fictional Medical Supplier 18,Consumables,Mumbai,Maharashtra,Contact 18,Active,13,Net 30
+SUP019,Fictional Medical Supplier 19,Medicines,Mumbai,Maharashtra,Contact 19,Active,8,Net 30
+SUP020,Fictional Medical Supplier 20,Medicines,Mumbai,Maharashtra,Contact 20,Active,12,Net 30
+SUP021,Fictional Medical Supplier 21,Medicines,Thane,Maharashtra,Contact 21,Active,3,Net 45
+SUP022,Fictional Medical Supplier 22,Medicines,Thane,Maharashtra,Contact 22,Active,11,Net 45
+SUP023,Fictional Medical Supplier 23,Medicines,Pune,Maharashtra,Contact 23,Active,8,Net 45
+SUP024,Fictional Medical Supplier 24,Devices,Thane,Maharashtra,Contact 24,Active,10,Net 45
+SUP025,Fictional Medical Supplier 25,Consumables,Mumbai,Maharashtra,Contact 25,Active,4,Net 15

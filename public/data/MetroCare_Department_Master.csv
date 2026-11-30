@@ -1,0 +1,11 @@
+Department_ID,Department_Name,Department_Category,Department_Head_ID,Location,Operational_Status
+D001,General Medicine,Medical,DR001,Block 1,Active
+D002,Cardiology,Medical,DR002,Block 2,Active
+D003,Orthopedics,Surgical,DR003,Block 3,Active
+D004,Neurology,Medical,DR004,Block 4,Active
+D005,Nephrology,Medical,DR005,Block 5,Active
+D006,Pediatrics,Medical,DR006,Block 6,Active
+D007,Gynecology,Surgical,DR007,Block 7,Active
+D008,Oncology,Specialty,DR008,Block 8,Active
+D009,Dermatology,Medical,DR009,Block 9,Active
+D010,ENT,Surgical,DR010,Block 10,Active

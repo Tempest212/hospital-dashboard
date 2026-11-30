@@ -1,0 +1,25 @@
+{
+  "name": "metrocare-intelligence-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MetroCare Healthcare Intelligence Hub - hospital analytics agent with Gemini function calling",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "build": "echo \"No build step: static frontend served from public/\""
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@types/compression": "^1.8.1",
+    "compression": "^1.8.2",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,176 @@
+Staff_ID,Staff_Name,Department_ID,Role,Specialisation,Employment_Type,Joining_Date,Employment_Status,Monthly_Salary
+ST001,Rahul Rao,D001,Nurse,Nurse,Contract,2024-09-20,Active,37978
+ST002,Asha Shah,D002,Nurse,Nurse,Contract,2024-09-24,Active,26381
+ST003,Farah Rao,D003,Nurse,Nurse,Contract,2024-05-25,Active,56588
+ST004,Nikhil Joshi,D004,Nurse,Nurse,Contract,2025-01-02,Active,57674
+ST005,Priya Shah,D005,Nurse,Nurse,Full-time,2025-03-05,Active,49435
+ST006,Nikhil Patel,D006,Nurse,Nurse,Full-time,2024-06-18,Active,75460
+ST007,Asha Rao,D007,Nurse,Nurse,Full-time,2025-06-11,Active,48051
+ST008,Farah Shah,D008,Nurse,Nurse,Contract,2024-01-13,Active,43000
+ST009,Priya Rao,D009,Nurse,Nurse,Full-time,2024-12-13,Active,74555
+ST010,Priya Joshi,D010,Nurse,Nurse,Contract,2025-05-01,Active,76683
+ST011,Rahul Patel,D001,Nurse,Nurse,Contract,2025-11-16,Active,55025
+ST012,Nikhil Shah,D002,Nurse,Nurse,Contract,2025-01-14,Active,71328
+ST013,Asha Patel,D003,Nurse,Nurse,Contract,2024-08-04,Active,60880
+ST014,Nikhil Shah,D004,Nurse,Nurse,Full-time,2025-03-03,Active,24423
+ST015,Farah Joshi,D005,Nurse,Nurse,Full-time,2024-12-17,Active,28170
+ST016,Asha Rao,D006,Nurse,Nurse,Full-time,2025-05-27,Active,44785
+ST017,Farah Rao,D007,Nurse,Nurse,Contract,2024-04-20,Active,75565
+ST018,Priya Rao,D008,Nurse,Nurse,Full-time,2025-07-31,Active,57879
+ST019,Nikhil Joshi,D009,Nurse,Nurse,Contract,2024-04-02,Active,20010
+ST020,Farah Joshi,D010,Nurse,Nurse,Full-time,2025-07-23,Active,78907
+ST021,Priya Patel,D001,Nurse,Nurse,Contract,2024-01-15,Active,63119
+ST022,Nikhil Shah,D002,Nurse,Nurse,Contract,2025-06-15,Active,47127
+ST023,Priya Rao,D003,Nurse,Nurse,Contract,2025-07-24,Active,59304
+ST024,Farah Rao,D004,Nurse,Nurse,Full-time,2025-06-28,Active,70632
+ST025,Rahul Rao,D005,Nurse,Nurse,Full-time,2025-03-16,Active,42591
+ST026,Asha Shah,D006,Nurse,Nurse,Full-time,2024-01-19,Active,79723
+ST027,Priya Joshi,D007,Nurse,Nurse,Contract,2025-10-17,Active,57629
+ST028,Farah Shah,D008,Nurse,Nurse,Full-time,2025-08-08,Active,65620
+ST029,Priya Shah,D009,Nurse,Nurse,Full-time,2024-04-16,Active,83884
+ST030,Nikhil Rao,D010,Nurse,Nurse,Contract,2024-03-18,Active,58568
+ST031,Farah Patel,D001,Nurse,Nurse,Contract,2025-05-26,Active,70936
+ST032,Nikhil Joshi,D002,Nurse,Nurse,Full-time,2024-07-04,Active,22056
+ST033,Asha Joshi,D003,Nurse,Nurse,Contract,2024-11-07,Active,21989
+ST034,Rahul Shah,D004,Nurse,Nurse,Contract,2024-10-31,Active,51715
+ST035,Asha Rao,D005,Nurse,Nurse,Contract,2025-10-22,Active,34980
+ST036,Asha Shah,D006,Nurse,Nurse,Contract,2025-03-06,Active,38563
+ST037,Asha Joshi,D007,Nurse,Nurse,Contract,2024-04-21,Active,35751
+ST038,Asha Patel,D008,Nurse,Nurse,Full-time,2024-04-13,Active,24544
+ST039,Rahul Joshi,D009,Nurse,Nurse,Contract,2025-05-20,Active,22242
+ST040,Farah Rao,D010,Nurse,Nurse,Contract,2025-09-16,Active,33741
+ST041,Farah Rao,D001,Nurse,Nurse,Full-time,2025-09-06,Active,61971
+ST042,Nikhil Joshi,D002,Nurse,Nurse,Full-time,2025-01-08,Active,61421
+ST043,Priya Shah,D003,Nurse,Nurse,Full-time,2024-09-19,Active,62817
+ST044,Nikhil Rao,D004,Nurse,Nurse,Contract,2024-07-14,Active,19374
+ST045,Priya Shah,D005,Nurse,Nurse,Full-time,2024-07-20,Active,29721
+ST046,Nikhil Joshi,D006,Nurse,Nurse,Contract,2025-08-01,Active,30368
+ST047,Asha Patel,D007,Nurse,Nurse,Contract,2025-12-13,Active,70353
+ST048,Nikhil Shah,D008,Nurse,Nurse,Full-time,2025-12-22,Active,60928
+ST049,Farah Patel,D009,Nurse,Nurse,Contract,2025-04-29,Active,39764
+ST050,Farah Joshi,D010,Nurse,Nurse,Contract,2024-12-11,Active,47838
+ST051,Farah Shah,D001,Nurse,Nurse,Contract,2025-03-25,Active,46132
+ST052,Priya Shah,D002,Nurse,Nurse,Full-time,2024-05-17,Active,50257
+ST053,Rahul Rao,D003,Nurse,Nurse,Full-time,2025-02-07,Active,63297
+ST054,Priya Rao,D004,Nurse,Nurse,Full-time,2024-09-10,Active,30476
+ST055,Priya Rao,D005,Nurse,Nurse,Contract,2024-02-25,Active,73635
+ST056,Priya Shah,D006,Nurse,Nurse,Full-time,2024-04-23,Active,19337
+ST057,Asha Rao,D007,Nurse,Nurse,Contract,2025-09-13,Active,53054
+ST058,Farah Rao,D008,Nurse,Nurse,Full-time,2024-03-14,Active,51470
+ST059,Priya Patel,D009,Nurse,Nurse,Full-time,2024-06-25,Active,70626
+ST060,Asha Joshi,D010,Nurse,Nurse,Contract,2024-04-07,Active,50195
+ST061,Priya Shah,D001,Nurse,Nurse,Full-time,2025-11-11,Active,34219
+ST062,Asha Joshi,D002,Nurse,Nurse,Full-time,2025-02-17,Active,79086
+ST063,Nikhil Patel,D003,Nurse,Nurse,Contract,2025-01-03,Active,24104
+ST064,Asha Shah,D004,Nurse,Nurse,Contract,2024-11-15,Active,20816
+ST065,Priya Patel,D005,Nurse,Nurse,Contract,2024-10-04,Active,78073
+ST066,Nikhil Patel,D006,Nurse,Nurse,Contract,2024-10-22,Active,30573
+ST067,Rahul Shah,D007,Nurse,Nurse,Full-time,2025-10-21,Active,68619
+ST068,Farah Rao,D008,Nurse,Nurse,Full-time,2024-05-31,Active,32660
+ST069,Farah Rao,D009,Nurse,Nurse,Full-time,2025-09-25,Active,46081
+ST070,Asha Joshi,D010,Nurse,Nurse,Full-time,2025-10-06,Active,26478
+ST071,Priya Joshi,D001,Nurse,Nurse,Contract,2024-04-30,Active,47011
+ST072,Rahul Joshi,D002,Nurse,Nurse,Contract,2024-11-07,Active,65569
+ST073,Farah Rao,D003,Nurse,Nurse,Full-time,2025-12-18,Active,39067
+ST074,Farah Shah,D004,Nurse,Nurse,Full-time,2024-02-01,Active,38790
+ST075,Nikhil Patel,D005,Nurse,Nurse,Full-time,2024-02-12,Active,36193
+ST076,Rahul Shah,D006,Nurse,Nurse,Contract,2024-01-26,Active,73991
+ST077,Nikhil Joshi,D007,Nurse,Nurse,Contract,2024-07-11,Active,75594
+ST078,Asha Rao,D008,Nurse,Nurse,Contract,2024-09-30,Active,41630
+ST079,Priya Joshi,D009,Nurse,Nurse,Contract,2025-01-19,Active,57151
+ST080,Rahul Shah,D010,Nurse,Nurse,Full-time,2025-02-16,Active,50920
+ST081,Rahul Shah,D001,Nurse,Nurse,Contract,2024-03-07,Active,71168
+ST082,Nikhil Shah,D002,Nurse,Nurse,Contract,2024-11-04,Active,64934
+ST083,Rahul Rao,D003,Nurse,Nurse,Full-time,2025-02-06,Active,19084
+ST084,Nikhil Joshi,D004,Nurse,Nurse,Contract,2024-03-02,Active,77767
+ST085,Priya Joshi,D005,Nurse,Nurse,Contract,2025-02-11,Active,53207
+ST086,Farah Patel,D006,Nurse,Nurse,Contract,2025-05-16,Active,22603
+ST087,Rahul Rao,D007,Nurse,Nurse,Contract,2024-02-17,Active,43643
+ST088,Nikhil Shah,D008,Nurse,Nurse,Full-time,2025-02-01,Active,66184
+ST089,Asha Patel,D009,Nurse,Nurse,Contract,2024-02-29,Active,29257
+ST090,Priya Patel,D010,Nurse,Nurse,Contract,2025-12-25,Active,19456
+ST091,Priya Joshi,D001,Nurse,Nurse,Full-time,2025-08-24,Active,33905
+ST092,Priya Patel,D002,Nurse,Nurse,Contract,2025-05-27,Active,52015
+ST093,Nikhil Shah,D003,Nurse,Nurse,Full-time,2025-01-31,Active,46889
+ST094,Nikhil Rao,D004,Nurse,Nurse,Full-time,2024-09-11,Active,54345
+ST095,Priya Rao,D005,Nurse,Nurse,Full-time,2025-08-31,Active,40376
+ST096,Asha Shah,D006,Nurse,Nurse,Full-time,2025-01-15,Active,59391
+ST097,Priya Patel,D007,Nurse,Nurse,Full-time,2025-12-09,Active,65458
+ST098,Nikhil Shah,D008,Nurse,Nurse,Full-time,2024-07-24,Active,56111
+ST099,Rahul Rao,D009,Nurse,Nurse,Contract,2024-10-12,Active,53611
+ST100,Priya Joshi,D010,Nurse,Nurse,Contract,2024-07-18,Active,34131
+ST101,Rahul Rao,D001,Technician,Technician,Full-time,2024-05-27,Active,54473
+ST102,Asha Joshi,D002,Technician,Technician,Full-time,2024-04-04,Active,74014
+ST103,Asha Joshi,D003,Technician,Technician,Full-time,2024-03-17,Active,48583
+ST104,Nikhil Shah,D004,Technician,Technician,Contract,2025-05-21,Active,46244
+ST105,Asha Rao,D005,Technician,Technician,Contract,2024-11-15,Active,66199
+ST106,Rahul Patel,D006,Technician,Technician,Contract,2024-11-21,Active,59548
+ST107,Nikhil Rao,D007,Technician,Technician,Full-time,2024-05-06,Active,38129
+ST108,Priya Joshi,D008,Technician,Technician,Contract,2025-08-11,Active,50931
+ST109,Nikhil Shah,D009,Technician,Technician,Full-time,2024-02-20,Active,68970
+ST110,Asha Joshi,D010,Technician,Technician,Full-time,2024-04-04,Active,52427
+ST111,Asha Joshi,D001,Technician,Technician,Contract,2024-03-07,Active,62669
+ST112,Farah Joshi,D002,Technician,Technician,Full-time,2025-06-21,Active,47629
+ST113,Nikhil Joshi,D003,Technician,Technician,Contract,2024-02-17,Active,78395
+ST114,Priya Shah,D004,Technician,Technician,Contract,2025-07-18,Active,21177
+ST115,Nikhil Patel,D005,Technician,Technician,Full-time,2025-08-13,Active,78043
+ST116,Rahul Shah,D006,Technician,Technician,Full-time,2024-01-12,Active,47073
+ST117,Farah Joshi,D007,Technician,Technician,Contract,2025-09-28,Active,73166
+ST118,Priya Patel,D008,Technician,Technician,Contract,2024-09-07,Active,82448
+ST119,Priya Joshi,D009,Technician,Technician,Contract,2025-03-24,Active,75609
+ST120,Farah Rao,D010,Technician,Technician,Full-time,2024-07-09,Active,69727
+ST121,Rahul Joshi,D001,Technician,Technician,Contract,2024-10-18,Active,19250
+ST122,Asha Shah,D002,Technician,Technician,Full-time,2024-05-31,Active,64568
+ST123,Nikhil Shah,D003,Technician,Technician,Full-time,2025-01-19,Active,55631
+ST124,Nikhil Shah,D004,Technician,Technician,Full-time,2024-12-15,Active,25981
+ST125,Rahul Rao,D005,Technician,Technician,Full-time,2024-10-20,Active,43624
+ST126,Nikhil Patel,D006,Administrative,Administrative,Full-time,2025-04-14,Active,46188
+ST127,Rahul Patel,D007,Administrative,Administrative,Full-time,2024-10-18,Active,34632
+ST128,Nikhil Rao,D008,Administrative,Administrative,Contract,2025-09-20,Active,68930
+ST129,Farah Patel,D009,Administrative,Administrative,Full-time,2024-02-20,Active,53693
+ST130,Nikhil Joshi,D010,Administrative,Administrative,Contract,2025-06-17,Active,21329
+ST131,Nikhil Shah,D001,Administrative,Administrative,Contract,2024-11-26,Active,47954
+ST132,Farah Patel,D002,Administrative,Administrative,Full-time,2024-11-20,Active,26062
+ST133,Farah Patel,D003,Administrative,Administrative,Contract,2024-05-18,Active,55906
+ST134,Asha Joshi,D004,Administrative,Administrative,Contract,2024-12-06,Active,43462
+ST135,Priya Patel,D005,Administrative,Administrative,Contract,2024-10-16,Active,51588
+ST136,Farah Rao,D006,Receptionist,Receptionist,Contract,2025-06-08,Active,67367
+ST137,Nikhil Joshi,D007,Receptionist,Receptionist,Contract,2025-11-22,Active,44506
+ST138,Nikhil Rao,D008,Receptionist,Receptionist,Contract,2025-05-22,Active,32116
+ST139,Rahul Patel,D009,Receptionist,Receptionist,Contract,2025-05-05,Active,40634
+ST140,Asha Patel,D010,Receptionist,Receptionist,Full-time,2024-04-06,Active,42620
+ST141,Farah Joshi,D001,Pharmacist,Pharmacist,Contract,2024-07-25,Active,32281
+ST142,Nikhil Rao,D002,Pharmacist,Pharmacist,Full-time,2024-07-29,Active,39997
+ST143,Rahul Shah,D003,Pharmacist,Pharmacist,Full-time,2025-06-15,Active,44804
+ST144,Farah Rao,D004,Pharmacist,Pharmacist,Full-time,2025-05-26,Active,54372
+ST145,Farah Shah,D005,Pharmacist,Pharmacist,Full-time,2025-06-25,Active,66225
+ST146,Rahul Joshi,D006,Support Staff,Support Staff,Full-time,2024-05-16,Active,53065
+ST147,Rahul Rao,D007,Support Staff,Support Staff,Full-time,2025-10-18,Active,55130
+ST148,Rahul Rao,D008,Support Staff,Support Staff,Contract,2024-09-30,Active,66897
+ST149,Asha Rao,D009,Support Staff,Support Staff,Contract,2024-07-11,Active,39242
+ST150,Priya Patel,D010,Support Staff,Support Staff,Full-time,2025-04-22,Active,32858
+ST151,Rahul Joshi,D001,Support Staff,Support Staff,Full-time,2024-03-15,Active,24761
+ST152,Priya Joshi,D002,Support Staff,Support Staff,Contract,2024-08-16,Active,68364
+ST153,Rahul Rao,D003,Support Staff,Support Staff,Contract,2025-03-03,Active,38283
+ST154,Asha Shah,D004,Support Staff,Support Staff,Contract,2024-05-01,Active,76594
+ST155,Nikhil Patel,D005,Support Staff,Support Staff,Contract,2025-04-13,Active,76379
+ST156,Nikhil Shah,D006,Support Staff,Support Staff,Full-time,2024-09-04,Active,21314
+ST157,Rahul Patel,D007,Support Staff,Support Staff,Contract,2025-03-17,Active,30360
+ST158,Nikhil Joshi,D008,Support Staff,Support Staff,Full-time,2025-08-03,Active,44229
+ST159,Priya Rao,D009,Support Staff,Support Staff,Full-time,2024-04-26,Active,28749
+ST160,Priya Patel,D010,Support Staff,Support Staff,Contract,2024-09-03,Active,30225
+ST161,Rahul Shah,D001,Support Staff,Support Staff,Contract,2024-03-07,Active,47688
+ST162,Asha Patel,D002,Support Staff,Support Staff,Full-time,2024-12-16,Active,49750
+ST163,Rahul Shah,D003,Support Staff,Support Staff,Contract,2025-03-14,Active,50099
+ST164,Priya Rao,D004,Support Staff,Support Staff,Full-time,2024-07-13,Active,70031
+ST165,Farah Joshi,D005,Support Staff,Support Staff,Full-time,2025-03-02,Active,38227
+ST166,Rahul Shah,D006,Support Staff,Support Staff,Full-time,2025-02-02,Active,51522
+ST167,Nikhil Patel,D007,Support Staff,Support Staff,Contract,2025-01-24,Active,31767
+ST168,Asha Rao,D008,Support Staff,Support Staff,Contract,2024-06-10,Active,29156
+ST169,Nikhil Shah,D009,Support Staff,Support Staff,Full-time,2024-10-01,Active,58349
+ST170,Farah Rao,D010,Support Staff,Support Staff,Contract,2025-07-20,Active,26165
+ST171,Asha Rao,D001,Support Staff,Support Staff,Full-time,2025-12-09,Active,78836
+ST172,Nikhil Joshi,D002,Support Staff,Support Staff,Full-time,2025-08-05,Active,70267
+ST173,Asha Shah,D003,Support Staff,Support Staff,Full-time,2024-05-28,Active,31942
+ST174,Rahul Shah,D004,Support Staff,Support Staff,Full-time,2025-03-05,Active,19570
+ST175,Asha Shah,D005,Support Staff,Support Staff,Full-time,2024-04-01,Active,72446

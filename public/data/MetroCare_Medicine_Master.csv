@@ -1,0 +1,101 @@
+Medicine_ID,Medicine_Name,Medicine_Category,Dosage_Form,Strength,Manufacturer,Unit_Cost,Selling_Price,VED_Category,Medicine_Status
+MED001,Synthetic Formulation 001,Endocrine,Cream,500 mg,Fictional Pharma 1,386,1015,Essential,Active
+MED002,Synthetic Formulation 002,Antibiotic,Syrup,250 mg,Fictional Pharma 2,111,633,Desirable,Active
+MED003,Synthetic Formulation 003,Cardiovascular,Capsule,500 mg,Fictional Pharma 3,64,1188,Vital,Active
+MED004,Synthetic Formulation 004,Analgesic,Injection,250 mg,Fictional Pharma 4,336,633,Desirable,Active
+MED005,Synthetic Formulation 005,Gastrointestinal,Capsule,250 mg,Fictional Pharma 5,91,771,Vital,Active
+MED006,Synthetic Formulation 006,Gastrointestinal,Cream,10 mg,Fictional Pharma 6,454,811,Essential,Active
+MED007,Synthetic Formulation 007,Analgesic,Tablet,5 mg,Fictional Pharma 7,687,918,Desirable,Active
+MED008,Synthetic Formulation 008,Endocrine,Syrup,500 mg,Fictional Pharma 8,873,697,Essential,Active
+MED009,Synthetic Formulation 009,Gastrointestinal,Syrup,5 mg,Fictional Pharma 9,221,459,Desirable,Active
+MED010,Synthetic Formulation 010,Analgesic,Tablet,500 mg,Fictional Pharma 10,497,486,Desirable,Active
+MED011,Synthetic Formulation 011,Gastrointestinal,Injection,250 mg,Fictional Pharma 11,197,18,Desirable,Active
+MED012,Synthetic Formulation 012,Endocrine,Cream,5 mg,Fictional Pharma 12,514,1157,Desirable,Active
+MED013,Synthetic Formulation 013,Antibiotic,Capsule,250 mg,Fictional Pharma 1,640,544,Desirable,Active
+MED014,Synthetic Formulation 014,Analgesic,Tablet,5 mg,Fictional Pharma 2,778,1035,Desirable,Active
+MED015,Synthetic Formulation 015,Analgesic,Injection,1%,Fictional Pharma 3,215,538,Desirable,Active
+MED016,Synthetic Formulation 016,Cardiovascular,Syrup,250 mg,Fictional Pharma 4,484,805,Vital,Active
+MED017,Synthetic Formulation 017,Antibiotic,Tablet,10 mg,Fictional Pharma 5,430,964,Vital,Active
+MED018,Synthetic Formulation 018,Gastrointestinal,Tablet,500 mg,Fictional Pharma 6,236,626,Essential,Active
+MED019,Synthetic Formulation 019,Gastrointestinal,Cream,250 mg,Fictional Pharma 7,103,578,Vital,Active
+MED020,Synthetic Formulation 020,Endocrine,Cream,1%,Fictional Pharma 8,189,624,Vital,Active
+MED021,Synthetic Formulation 021,Antibiotic,Tablet,10 mg,Fictional Pharma 9,667,791,Essential,Active
+MED022,Synthetic Formulation 022,Analgesic,Tablet,10 mg,Fictional Pharma 10,442,606,Essential,Active
+MED023,Synthetic Formulation 023,Cardiovascular,Syrup,250 mg,Fictional Pharma 11,630,971,Essential,Active
+MED024,Synthetic Formulation 024,Endocrine,Tablet,250 mg,Fictional Pharma 12,278,837,Essential,Active
+MED025,Synthetic Formulation 025,Endocrine,Tablet,250 mg,Fictional Pharma 1,202,1034,Essential,Active
+MED026,Synthetic Formulation 026,Antibiotic,Capsule,10 mg,Fictional Pharma 2,231,1022,Desirable,Active
+MED027,Synthetic Formulation 027,Analgesic,Tablet,10 mg,Fictional Pharma 3,554,1023,Desirable,Active
+MED028,Synthetic Formulation 028,Endocrine,Cream,1%,Fictional Pharma 4,382,349,Vital,Active
+MED029,Synthetic Formulation 029,Endocrine,Tablet,5 mg,Fictional Pharma 5,669,522,Desirable,Active
+MED030,Synthetic Formulation 030,Endocrine,Tablet,500 mg,Fictional Pharma 6,274,887,Vital,Active
+MED031,Synthetic Formulation 031,Cardiovascular,Capsule,5 mg,Fictional Pharma 7,482,482,Vital,Active
+MED032,Synthetic Formulation 032,Cardiovascular,Tablet,250 mg,Fictional Pharma 8,462,832,Essential,Active
+MED033,Synthetic Formulation 033,Endocrine,Capsule,10 mg,Fictional Pharma 9,340,553,Essential,Active
+MED034,Synthetic Formulation 034,Endocrine,Tablet,5 mg,Fictional Pharma 10,828,572,Essential,Active
+MED035,Synthetic Formulation 035,Endocrine,Syrup,250 mg,Fictional Pharma 11,615,970,Vital,Active
+MED036,Synthetic Formulation 036,Cardiovascular,Syrup,500 mg,Fictional Pharma 12,413,159,Desirable,Active
+MED037,Synthetic Formulation 037,Gastrointestinal,Syrup,1%,Fictional Pharma 1,392,1092,Desirable,Active
+MED038,Synthetic Formulation 038,Antibiotic,Injection,10 mg,Fictional Pharma 2,177,776,Desirable,Active
+MED039,Synthetic Formulation 039,Cardiovascular,Syrup,5 mg,Fictional Pharma 3,554,25,Desirable,Active
+MED040,Synthetic Formulation 040,Antibiotic,Syrup,500 mg,Fictional Pharma 4,395,65,Essential,Active
+MED041,Synthetic Formulation 041,Cardiovascular,Syrup,10 mg,Fictional Pharma 5,651,486,Essential,Active
+MED042,Synthetic Formulation 042,Analgesic,Syrup,5 mg,Fictional Pharma 6,615,1252,Vital,Active
+MED043,Synthetic Formulation 043,Analgesic,Injection,250 mg,Fictional Pharma 7,224,35,Vital,Active
+MED044,Synthetic Formulation 044,Gastrointestinal,Tablet,250 mg,Fictional Pharma 8,783,806,Vital,Active
+MED045,Synthetic Formulation 045,Analgesic,Tablet,5 mg,Fictional Pharma 9,810,913,Essential,Active
+MED046,Synthetic Formulation 046,Cardiovascular,Tablet,5 mg,Fictional Pharma 10,579,299,Desirable,Active
+MED047,Synthetic Formulation 047,Cardiovascular,Tablet,10 mg,Fictional Pharma 11,557,165,Vital,Active
+MED048,Synthetic Formulation 048,Cardiovascular,Injection,1%,Fictional Pharma 12,524,938,Essential,Active
+MED049,Synthetic Formulation 049,Antibiotic,Cream,10 mg,Fictional Pharma 1,654,999,Essential,Active
+MED050,Synthetic Formulation 050,Endocrine,Syrup,5 mg,Fictional Pharma 2,419,753,Vital,Active
+MED051,Synthetic Formulation 051,Gastrointestinal,Cream,10 mg,Fictional Pharma 3,154,1006,Essential,Active
+MED052,Synthetic Formulation 052,Cardiovascular,Cream,10 mg,Fictional Pharma 4,504,759,Essential,Active
+MED053,Synthetic Formulation 053,Analgesic,Injection,1%,Fictional Pharma 5,75,691,Desirable,Active
+MED054,Synthetic Formulation 054,Antibiotic,Syrup,250 mg,Fictional Pharma 6,739,714,Essential,Active
+MED055,Synthetic Formulation 055,Analgesic,Tablet,10 mg,Fictional Pharma 7,785,615,Desirable,Active
+MED056,Synthetic Formulation 056,Cardiovascular,Injection,250 mg,Fictional Pharma 8,281,1014,Desirable,Active
+MED057,Synthetic Formulation 057,Cardiovascular,Syrup,5 mg,Fictional Pharma 9,273,364,Vital,Active
+MED058,Synthetic Formulation 058,Gastrointestinal,Capsule,1%,Fictional Pharma 10,663,958,Essential,Active
+MED059,Synthetic Formulation 059,Antibiotic,Syrup,5 mg,Fictional Pharma 11,508,526,Essential,Active
+MED060,Synthetic Formulation 060,Gastrointestinal,Cream,1%,Fictional Pharma 12,653,541,Desirable,Active
+MED061,Synthetic Formulation 061,Analgesic,Tablet,10 mg,Fictional Pharma 1,326,267,Vital,Active
+MED062,Synthetic Formulation 062,Antibiotic,Cream,10 mg,Fictional Pharma 2,649,937,Vital,Active
+MED063,Synthetic Formulation 063,Endocrine,Injection,500 mg,Fictional Pharma 3,574,928,Essential,Active
+MED064,Synthetic Formulation 064,Antibiotic,Tablet,250 mg,Fictional Pharma 4,533,428,Essential,Active
+MED065,Synthetic Formulation 065,Analgesic,Tablet,250 mg,Fictional Pharma 5,596,85,Vital,Active
+MED066,Synthetic Formulation 066,Gastrointestinal,Syrup,1%,Fictional Pharma 6,115,661,Desirable,Active
+MED067,Synthetic Formulation 067,Endocrine,Tablet,10 mg,Fictional Pharma 7,200,1175,Essential,Active
+MED068,Synthetic Formulation 068,Endocrine,Cream,250 mg,Fictional Pharma 8,837,282,Essential,Active
+MED069,Synthetic Formulation 069,Cardiovascular,Tablet,1%,Fictional Pharma 9,761,1038,Essential,Active
+MED070,Synthetic Formulation 070,Analgesic,Injection,10 mg,Fictional Pharma 10,884,250,Vital,Active
+MED071,Synthetic Formulation 071,Gastrointestinal,Tablet,250 mg,Fictional Pharma 11,524,22,Vital,Active
+MED072,Synthetic Formulation 072,Antibiotic,Capsule,250 mg,Fictional Pharma 12,803,121,Essential,Active
+MED073,Synthetic Formulation 073,Gastrointestinal,Injection,10 mg,Fictional Pharma 1,730,1067,Essential,Active
+MED074,Synthetic Formulation 074,Antibiotic,Capsule,5 mg,Fictional Pharma 2,825,834,Vital,Active
+MED075,Synthetic Formulation 075,Analgesic,Cream,5 mg,Fictional Pharma 3,477,1160,Vital,Active
+MED076,Synthetic Formulation 076,Gastrointestinal,Capsule,250 mg,Fictional Pharma 4,780,1106,Essential,Active
+MED077,Synthetic Formulation 077,Endocrine,Injection,500 mg,Fictional Pharma 5,822,528,Desirable,Active
+MED078,Synthetic Formulation 078,Gastrointestinal,Cream,250 mg,Fictional Pharma 6,213,727,Essential,Active
+MED079,Synthetic Formulation 079,Analgesic,Injection,10 mg,Fictional Pharma 7,724,1109,Vital,Active
+MED080,Synthetic Formulation 080,Gastrointestinal,Capsule,10 mg,Fictional Pharma 8,153,528,Desirable,Active
+MED081,Synthetic Formulation 081,Endocrine,Capsule,5 mg,Fictional Pharma 9,583,241,Desirable,Active
+MED082,Synthetic Formulation 082,Antibiotic,Injection,10 mg,Fictional Pharma 10,96,789,Essential,Active
+MED083,Synthetic Formulation 083,Gastrointestinal,Cream,500 mg,Fictional Pharma 11,634,1079,Desirable,Active
+MED084,Synthetic Formulation 084,Gastrointestinal,Cream,10 mg,Fictional Pharma 12,89,1111,Essential,Active
+MED085,Synthetic Formulation 085,Gastrointestinal,Tablet,5 mg,Fictional Pharma 1,504,1207,Vital,Active
+MED086,Synthetic Formulation 086,Gastrointestinal,Injection,1%,Fictional Pharma 2,676,819,Vital,Active
+MED087,Synthetic Formulation 087,Cardiovascular,Capsule,500 mg,Fictional Pharma 3,568,305,Essential,Active
+MED088,Synthetic Formulation 088,Antibiotic,Capsule,5 mg,Fictional Pharma 4,277,1144,Vital,Active
+MED089,Synthetic Formulation 089,Antibiotic,Capsule,1%,Fictional Pharma 5,791,854,Vital,Active
+MED090,Synthetic Formulation 090,Cardiovascular,Capsule,500 mg,Fictional Pharma 6,301,164,Desirable,Active
+MED091,Synthetic Formulation 091,Gastrointestinal,Tablet,500 mg,Fictional Pharma 7,662,223,Essential,Active
+MED092,Synthetic Formulation 092,Analgesic,Cream,10 mg,Fictional Pharma 8,680,128,Essential,Active
+MED093,Synthetic Formulation 093,Cardiovascular,Injection,500 mg,Fictional Pharma 9,78,1077,Essential,Active
+MED094,Synthetic Formulation 094,Antibiotic,Cream,10 mg,Fictional Pharma 10,178,151,Desirable,Active
+MED095,Synthetic Formulation 095,Cardiovascular,Capsule,10 mg,Fictional Pharma 11,846,1222,Essential,Active
+MED096,Synthetic Formulation 096,Gastrointestinal,Syrup,500 mg,Fictional Pharma 12,530,852,Essential,Active
+MED097,Synthetic Formulation 097,Antibiotic,Injection,250 mg,Fictional Pharma 1,12,1067,Vital,Active
+MED098,Synthetic Formulation 098,Cardiovascular,Syrup,1%,Fictional Pharma 2,588,476,Desirable,Active
+MED099,Synthetic Formulation 099,Analgesic,Cream,250 mg,Fictional Pharma 3,214,1102,Essential,Active
+MED100,Synthetic Formulation 100,Endocrine,Syrup,5 mg,Fictional Pharma 4,300,103,Desirable,Active

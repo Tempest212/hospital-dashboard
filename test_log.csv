@@ -1,0 +1,31 @@
+Test_ID,Area,User_Question,Required_Source,Expected_Result,AI_Result,Error_Difference,Accuracy_Status,Function_Called,Reporting_Period,Notes
+Q01,Patient,How many unique patients are registered?,Patient Master,15000,15000,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Registration_Date, full dataset)",
+Q02,Patient,How many patients are registered in each city?,Patient Master,Nashik: 2514; Nagpur: 2493; Thane: 2489; Navi Mumbai: 2443; Mumbai: 2415; Pune: 2396,Nashik: 2514; Nagpur: 2493; Thane: 2489; Navi Mumbai: 2443; Mumbai: 2415; Pune: 2396,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Registration_Date, full dataset)",
+Q03,Patient,What is the patient distribution by gender?,Patient Master,Male: 7589; Female: 7270; Other: 141,Male: 7589; Female: 7270; Other: 141,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Registration_Date, full dataset)",
+Q04,Appointment,Which departments have the most appointments?,Appointments + Department,Neurology,Neurology,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Appointment_Date, full dataset)",
+Q05,Appointment,What is the appointment no-show rate?,Appointments,13.51,13.51,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Appointment_Date, full dataset)",
+Q06,Clinical,How many encounters are recorded?,Encounter Master,22000,22000,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Encounter_Date, full dataset)",
+Q07,Clinical,How many IPD encounters are recorded?,Encounter Master,4567,4567,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Encounter_Date, full dataset)",
+Q08,Clinical,What is the average length of stay?,Admissions,6.52,6.52,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Admission_Date, full dataset)",
+Q09,Clinical,What is the 30-day readmission rate?,Admissions,1.31,1.31,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Admission_Date, full dataset)",62 of 4749 index discharges readmitted within 30 days. Note: the recorded Readmitted_Within_30_Days flag is 1 for 0 rows. Headline uses the calculated value; the recorded flag is shown as a data-quality issue.
+Q10,Beds,What was bed occupancy on 2025-06-30?,Bed Master + Occupancy,16.0,16,0,Pass,get_bed_occupancy,Point in time: 2025-06-30 (historical),48 occupied / 300 active beds on 2025-06-30
+Q11,Beds,Which ward had the highest occupancy on 2025-06-30?,Bed Master + Occupancy,Ward 01,Ward 01,0,Pass,get_bed_occupancy,Point in time: 2025-06-30 (historical),
+Q12,Emergency,How many ED visits were recorded?,ED Transactions,4000,4000,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Arrival_Timestamp, full dataset)",
+Q13,Emergency,What was the average ED waiting time?,ED Transactions,65.36,65.36,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Arrival_Timestamp, full dataset)",
+Q14,Emergency,What percentage of ED visits resulted in admission?,ED + Admissions,32.52,32.53,0.01,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Arrival_Timestamp, full dataset)","1301 of 4000 visits = 32.525%; the app rounds half up (32.53), pandas rounds half to even (32.52). Within the 0.01 tolerance."
+Q15,OT,Which OT performed the most procedures?,OT Transactions,OT06,OT06,0,Pass,get_ot_utilisation,2024-01-01 to 2025-12-31,
+Q16,OT,What was the average completed procedure duration?,OT Transactions,104.98,104.98,0,Pass,get_ot_utilisation,2024-01-01 to 2025-12-31,
+Q17,OT,Which OT had the highest estimated utilisation?,OT Master + OT Transactions,OT06,OT06,0,Pass,get_ot_utilisation,2024-01-01 to 2025-12-31,OT06 7.00% estimated; 627 Mon-Sat operating days x 16 h/day (OT Master)
+Q18,Finance,What was the total gross revenue?,Billing,937029347.0,937029347,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Bill_Date, full dataset)",
+Q19,Finance,What was the total net revenue?,Billing,888005335.61,888005335.61,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Bill_Date, full dataset)",
+Q20,Finance,What is the outstanding amount?,Billing,183414323.96,183414323.96,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Bill_Date, full dataset)",
+Q21,Finance,What was the average bill value?,Billing,42592.24,42592.24,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Bill_Date, full dataset)",
+Q22,Insurance,How many insurance claims were denied?,Insurance Claims,1490,1490,0,Pass,get_claims_summary,"2024-01-02 to 2026-01-14 (by Claim_Submission_Date, full dataset)",
+Q23,Insurance,Which provider had the highest denial count?,Insurance Claims,Bharat Health Cover,Bharat Health Cover,0,Pass,get_claims_summary,"2024-01-02 to 2026-01-14 (by Claim_Submission_Date, full dataset)",
+Q24,Insurance,What was the average claim TAT?,Insurance Claims,24.39,24.39,0,Pass,get_claims_summary,"2024-01-02 to 2026-01-14 (by Claim_Submission_Date, full dataset)","Resolved claims only (Approved, Partially Approved, Denied); Pending excluded"
+Q25,Pharmacy,How many medicines/records have low stock?,Pharmacy Inventory,326,326,0,Pass,get_pharmacy_stock,"2024-01-01 to 2025-12-31 (by Snapshot_Date, full dataset)",records; 94 medicines
+Q26,Pharmacy,Which medicines are nearing expiry?,Pharmacy Inventory,368,368,0,Pass,get_pharmacy_stock,"2024-01-01 to 2025-12-31 (by Snapshot_Date, full dataset)",records within 90 days of expiry at snapshot; 95 medicines
+Q27,Pharmacy,Which supplier has the longest lead time?,Supplier Master,SUP012,SUP012,0,Pass,get_pharmacy_stock,"2024-01-01 to 2025-12-31 (by Snapshot_Date, full dataset)",
+Q28,Workforce,How many active staff members are there?,Staff Master,175,175,0,Pass,calculate_hospital_kpi,All records (no date column),
+Q29,Workforce,What is the staff attendance rate?,Staff Roster,91.74,91.74,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Shift_Date, full dataset)",
+Q30,Workforce,Which department has the highest overtime hours?,Staff Roster,Neurology,Neurology,0,Pass,calculate_hospital_kpi,"2024-01-01 to 2025-12-31 (by Shift_Date, full dataset)",

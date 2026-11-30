@@ -1,0 +1,5 @@
+{
+  "name": "MetroCare Healthcare Intelligence Hub",
+  "description": "Hospital analytics and management agent: 12 dashboard sections, global filters, CSV export, Gemini function-calling assistant over five MetroCare data functions, document grounding, workflows and a 30-question test log.",
+  "requestFramePermissions": []
+}

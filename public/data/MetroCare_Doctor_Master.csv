@@ -1,0 +1,31 @@
+Doctor_ID,Doctor_Name,Department_ID,Specialisation,Qualification,Experience_Years,Employment_Type,Consultation_Fee,Employment_Status,Joining_Date
+DR001,Dr. Aarav Joshi,D001,Internal Medicine,"MBBS, DNB",14,Full-time,1720,Active,2024-07-09
+DR002,Dr. Meera Rao,D002,Interventional Cardiology,"MBBS, DNB",23,Full-time,698,Active,2025-06-08
+DR003,Dr. Rohan Iyer,D003,Orthopedics,"MBBS, MS",24,Full-time,1147,Active,2025-07-30
+DR004,Dr. Aarav Joshi,D004,Neurology,"MBBS, DNB",13,Full-time,1405,Active,2024-11-24
+DR005,Dr. Ananya Shah,D005,Nephrology,"MBBS, MS",26,Full-time,1144,Active,2025-06-22
+DR006,Dr. Rohan Iyer,D006,Pediatrics,"MBBS, MD",10,Full-time,1080,Active,2024-07-18
+DR007,Dr. Meera Joshi,D007,Obstetrics & Gynecology,"MBBS, DNB",9,Full-time,716,Active,2024-02-27
+DR008,Dr. Meera Joshi,D008,Medical Oncology,"MBBS, MS",20,Full-time,995,Active,2024-03-11
+DR009,Dr. Rohan Shah,D009,Dermatology,"MBBS, MD",19,Full-time,810,Active,2024-11-22
+DR010,Dr. Kabir Rao,D010,ENT,"MBBS, MS",6,Full-time,892,Active,2025-10-21
+DR011,Dr. Rohan Patel,D001,Internal Medicine,"MBBS, DNB",24,Full-time,1389,Active,2024-04-03
+DR012,Dr. Aarav Iyer,D002,Interventional Cardiology,"MBBS, MD",8,Full-time,1319,Active,2024-11-29
+DR013,Dr. Meera Joshi,D003,Orthopedics,"MBBS, MS",23,Visiting,1289,Active,2025-05-29
+DR014,Dr. Rohan Iyer,D004,Neurology,"MBBS, MD",3,Full-time,970,Active,2024-05-27
+DR015,Dr. Rohan Rao,D005,Nephrology,"MBBS, DNB",23,Full-time,1748,Active,2025-06-11
+DR016,Dr. Rohan Patel,D006,Pediatrics,"MBBS, MS",23,Full-time,614,Active,2024-08-11
+DR017,Dr. Aarav Rao,D007,Obstetrics & Gynecology,"MBBS, MD",23,Full-time,945,Active,2025-08-14
+DR018,Dr. Kabir Shah,D008,Medical Oncology,"MBBS, MD",20,Full-time,653,Active,2025-02-27
+DR019,Dr. Kabir Iyer,D009,Dermatology,"MBBS, MS",15,Full-time,940,Active,2025-02-03
+DR020,Dr. Ananya Joshi,D010,ENT,"MBBS, DNB",21,Full-time,1751,Active,2024-05-09
+DR021,Dr. Aarav Joshi,D001,Internal Medicine,"MBBS, DNB",10,Full-time,976,Active,2024-12-04
+DR022,Dr. Meera Patel,D002,Interventional Cardiology,"MBBS, MS",23,Full-time,1682,Active,2025-09-18
+DR023,Dr. Aarav Iyer,D003,Orthopedics,"MBBS, MD",17,Visiting,1144,Active,2024-01-15
+DR024,Dr. Rohan Iyer,D004,Neurology,"MBBS, DNB",14,Full-time,1410,Active,2025-07-08
+DR025,Dr. Meera Joshi,D005,Nephrology,"MBBS, MS",16,Full-time,1095,Active,2024-12-26
+DR026,Dr. Meera Shah,D006,Pediatrics,"MBBS, DNB",17,Full-time,845,Active,2025-06-09
+DR027,Dr. Ananya Rao,D007,Obstetrics & Gynecology,"MBBS, MD",3,Full-time,1494,Active,2025-04-29
+DR028,Dr. Rohan Shah,D008,Medical Oncology,"MBBS, MD",6,Full-time,1760,Active,2024-11-11
+DR029,Dr. Rohan Shah,D009,Dermatology,"MBBS, DNB",9,Full-time,842,Active,2024-08-13
+DR030,Dr. Meera Joshi,D010,ENT,"MBBS, DNB",5,Full-time,1513,Active,2025-04-03

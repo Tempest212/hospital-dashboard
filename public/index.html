@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroCare Intelligence Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical and calm, like a hospital's internal reporting console; numbers first, caveats always visible.
+   IDEA: a ward chart board — each section is a chart clipped to a board, status tags like wristband colours.
+   PICTURE: the live pharmacy charts and the KPI strip; unconnected sources show as empty clip slots, never fake numbers.
+   COLOUR and TYPE: burgundy sidebar and accents on white panels; vermilion for alerts, amber for low stock; Public Sans, tabular figures.
+   LAYOUT: fixed sidebar of 12 sections, sticky filter bar, content to 1240px; stacks to a top nav under 860px. */
+:root{color-scheme:light;
+--bg:#faf6f7;--panel:#ffffff;--ink:#2a1218;--mute:#6e5a60;
+--line:#ecdfe2;--side:#6b1328;--sideink:#f7e9ec;--teal:#800020;--teal2:#f5e1e6;
+--red:#d9480f;--amber:#b37000;--ok:#1f7a4d;--blue:#c4798c;--soft:#f8eef1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Public Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+.brand b{font-size:17px;line-height:1.15;color:#fff}.brand small{display:block;font-size:12.5px;opacity:.75;font-weight:400}
+.cross{width:34px;height:34px;flex:none}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:var(--sideink);text-decoration:none;font-size:14.5px;min-height:40px}
+nav a:hover{background:rgba(255,255,255,.07)}nav a.on{background:#ffffff;color:#6b1328;font-weight:600}
+nav a i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);flex:none}nav a i.live{background:#ffffff}nav a.on i.live{background:#800020}nav a i.part{background:#f0b23c}
+nav .sep{font-size:12.5px;opacity:.6;padding:16px 10px 6px}
+.cov{margin:18px 8px 0;font-size:13px;opacity:.85}.cov .bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:6px;overflow:hidden}.cov .bar span{display:block;height:100%;background:#ffffff}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(3vw,16px)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{display:grid;gap:2px;font-size:12.5px;color:var(--mute)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px}
+input[type=date]{min-width:150px}select{min-width:150px;max-width:240px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--teal);border:1px solid var(--line)}.btn.sm{min-height:34px;padding:5px 11px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default}
+main{padding:22px max(3vw,16px) 60px;max-width:1290px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.08;margin:6px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 10px;line-height:1.25}h3{font-size:15.5px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:80ch}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .l{font-size:13px;color:var(--mute);line-height:1.3}.kpi .v{font-size:clamp(24px,2.6vw,31px);font-weight:700;line-height:1.15;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .n{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+a{color:var(--teal)}.kpi.na .v{font-size:17px;color:var(--mute);font-weight:600}.kpi.alert .v{color:var(--red)}.kpi.warn .v{color:var(--amber)}
+.sec{margin-top:18px}
+.tag{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.live{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.tag.off{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}.tag.est{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.warnbox{border-left:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 9%,var(--panel));padding:10px 14px;border-radius:8px;font-size:14px;margin:0 0 14px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;background:var(--panel)}
+.empty h2{color:var(--mute)}
+.fig{position:relative;height:280px}.fig.tall{height:330px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.rows{display:grid;gap:7px}.row{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .trk{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.row .trk span{display:block;height:100%;background:var(--teal);border-radius:4px}
+.row .val{text-align:right;white-space:nowrap;min-width:64px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12.5px;white-space:nowrap;position:sticky;top:0;background:var(--panel)}td.r,th.r{text-align:right}
+.scroll{overflow:auto}.tbl{max-height:460px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.toolbar label{display:grid;gap:2px;font-size:12.5px;color:var(--mute)}
+.pill{font-size:12px;padding:1px 7px;border-radius:10px;white-space:nowrap}.p-Adequate{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.p-Low{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}.p-Out{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}.p-blank{background:var(--soft);color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 14px;min-height:38px;cursor:pointer}.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chat{display:grid;gap:12px}.msg{max-width:100%}.msg.q{justify-self:end;background:var(--teal);color:#fff;padding:9px 14px;border-radius:14px 14px 2px 14px;max-width:80%}
+.ans .big{font-size:28px;font-weight:700;line-height:1.15;margin:2px 0;overflow-wrap:anywhere}.ans ul{margin:4px 0 0;padding-left:18px}.ans li{margin:2px 0}
+.fcall{font-size:12.5px;background:var(--soft);border-radius:8px;padding:6px 10px;margin-bottom:8px;color:var(--mute);overflow-wrap:anywhere}
+pre{background:var(--soft);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.45;overflow:auto;max-height:420px;white-space:pre}
+details summary{cursor:pointer;color:var(--teal);font-size:13.5px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:4px 11px;font-size:13px;cursor:pointer;min-height:32px;text-align:left}
+.askbar{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}.askbar input{flex:1}
+.drop{border:2px dashed var(--teal);border-radius:12px;padding:18px;text-align:center;background:color-mix(in srgb,var(--teal) 5%,var(--panel));cursor:pointer}
+.drop.over{background:color-mix(in srgb,var(--teal) 14%,var(--panel))}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}.modal .card{width:min(820px,100%);max-height:90vh;overflow:auto}
+.status-Pass{color:var(--ok);font-weight:600}.status-Fail{color:var(--red);font-weight:600}.status-Review{color:var(--amber);font-weight:600}
+td[contenteditable]{background:var(--soft);min-width:120px}
+.brief h3{margin-top:14px}.brief .src{font-size:12px;color:var(--mute)}
+svg text{fill:var(--mute);font-size:11.5px;font-family:"Public Sans",sans-serif}svg .gl{stroke:var(--line)}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:12px}nav{display:flex;overflow-x:auto;gap:4px}nav a{flex:none}nav .sep,.cov{display:none}.brand{padding-bottom:8px}header.top{position:static}}
+@media(max-width:600px){table{font-size:12.5px}.row{grid-template-columns:minmax(0,45%) minmax(0,1fr) auto}.filters label{flex:1 1 140px}input[type=date],select{min-width:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.row .trk span{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><svg class="cross" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ffffff" opacity=".18"/><path d="M13 6h8v7h7v8h-7v7h-8v-7H6v-8h7z" fill="#ffffff"/></svg><div><b>MetroCare</b><small>Healthcare Intelligence Hub</small></div></div>
+  <nav id="nav"></nav>
+  <div class="cov" id="cov"></div>
+</aside>
+<div>
+<header class="top">
+  <form class="filters" id="filters" onsubmit="return false">
+    <label>Start date<input type="date" id="fStart"></label>
+    <label>End date<input type="date" id="fEnd"></label>
+    <label>Department<select id="fDept"><option value="">All departments</option></select></label>
+    <label>Doctor<select id="fDoc"><option value="">All doctors</option></select></label>
+    <button class="btn ghost" type="button" id="fReset">Reset filters</button>
+    <span class="note" id="fNote" style="margin:0 0 10px"></span>
+  </form>
+</header>
+<main id="main"></main>
+</div>
+</div>
+<div id="toastHost"></div>
+<script src="data.js"></script>
+<script>
+/* MetroCare core data layer — pure functions, no DOM. All numbers come from loaded CSVs. */
+const MC = (() => {
+  const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const out = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(f); f = '';
+        if (row.length > 1 || row[0] !== '') out.push(row);
+        row = [];
+      } else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); out.push(row); }
+    const cols = (out.shift() || []).map(s => s.trim());
+    const rows = out.map(r => { const o = {}; cols.forEach((c, j) => { o[c] = (r[j] ?? '').trim(); }); return o; });
+    return { cols, rows };
+  }
+
+  const toDate = v => {
+    if (v == null || v === '') return NaN;
+    let m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (m) return Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    m = String(v).match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (m) return Date.UTC(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+    return NaN;
+  };
+  const DAY = 864e5;
+  const dayOf = ms => Math.floor(ms / DAY) * DAY;
+  const iso = ms => isNaN(ms) ? '' : new Date(ms).toISOString().slice(0, 10);
+  const num = v => { if (v == null || v === '') return NaN; const n = +String(v).replace(/[,₹$\s]/g, ''); return n; };
+  const round = (n, d = 2) => n == null || isNaN(n) ? null : Math.round(n * 10 ** d) / 10 ** d;
+  const sum = a => a.reduce((s, x) => s + (isNaN(x) ? 0 : x), 0);
+  const mean = a => { const v = a.filter(x => !isNaN(x)); return v.length ? sum(v) / v.length : NaN; };
+  const distinct = (rows, c) => new Set(rows.map(r => r[c]).filter(v => v !== '')).size;
+  const countBy = (rows, f) => { const m = new Map(); rows.forEach(r => { const k = typeof f === 'function' ? f(r) : r[f]; const kk = k === '' || k == null ? '(blank)' : k; m.set(kk, (m.get(kk) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
+
+  /* ---- Dataset registry (file names, row/column counts from the workbook inventory) ---- */
+  const DS = {
+    bed_master: { file: 'MetroCare_Bed_Master.csv', rows: 300, ncol: 8, group: 'Master', id: ['Bed_ID'] },
+    department: { file: 'MetroCare_Department_Master.csv', rows: 10, ncol: 6, group: 'Master', id: ['Department_ID'] },
+    doctor: { file: 'MetroCare_Doctor_Master.csv', rows: 30, ncol: 10, group: 'Master', id: ['Doctor_ID'] },
+    medicine: { file: 'MetroCare_Medicine_Master.csv', rows: 100, ncol: 10, group: 'Master', id: ['Medicine_ID'] },
+    ot_master: { file: 'MetroCare_OT_Master.csv', rows: 8, ncol: 6, group: 'Master', id: ['OT_Unit_ID', 'OT_ID', 'Theatre_ID'] },
+    patient: { file: 'MetroCare_Patient_Master.csv', rows: 15000, ncol: 15, group: 'Master', id: ['Patient_ID'], date: ['Registration_Date'] },
+    staff: { file: 'MetroCare_Staff_Master.csv', rows: 175, ncol: 9, group: 'Master', id: ['Staff_ID'] },
+    supplier: { file: 'MetroCare_Supplier_Master.csv', rows: 25, ncol: 9, group: 'Master', id: ['Supplier_ID'] },
+    admission: { file: 'MetroCare_Admission_Transactions.csv', rows: 5000, ncol: 15, group: 'Operational', id: ['Admission_ID'], date: ['Admission_Date', 'Admit_Date'] },
+    appointment: { file: 'MetroCare_Appointment_Transactions.csv', rows: 40000, ncol: 19, group: 'Operational', id: ['Appointment_ID'], date: ['Appointment_Date', 'Scheduled_Date'] },
+    bed_occ: { file: 'MetroCare_Bed_Occupancy.csv', rows: 5000, ncol: 10, group: 'Operational', id: ['Occupancy_ID', 'Bed_Occupancy_ID'], date: ['Occupancy_Start'] },
+    ed: { file: 'MetroCare_ED_Transactions.csv', rows: 4000, ncol: 14, group: 'Operational', id: ['ED_Visit_ID', 'ED_ID', 'Visit_ID'], date: ['Arrival_Timestamp', 'Arrival_Date', 'Visit_Date', 'Arrival_Time'] },
+    encounter: { file: 'MetroCare_Encounter_Master.csv', rows: 22000, ncol: 13, group: 'Operational', id: ['Encounter_ID'], date: ['Encounter_Date', 'Visit_Date'] },
+    ot_tx: { file: 'MetroCare_OT_Transactions.csv', rows: 3000, ncol: 16, group: 'Operational', id: ['OT_Procedure_ID', 'OT_Transaction_ID', 'Procedure_ID', 'Surgery_ID'], date: ['Actual_Start', 'Planned_Start', 'Procedure_Date', 'Surgery_Date'] },
+    roster: { file: 'MetroCare_Staff_Roster.csv', rows: 10000, ncol: 10, group: 'Operational', id: ['Roster_ID', 'Shift_ID'], date: ['Roster_Date', 'Shift_Date', 'Date'] },
+    billing: { file: 'MetroCare_Billing_Transactions.csv', rows: 22000, ncol: 14, group: 'Financial', id: ['Bill_ID', 'Billing_ID', 'Invoice_ID'], date: ['Bill_Date', 'Billing_Date', 'Invoice_Date'] },
+    claims: { file: 'MetroCare_Insurance_Claims.csv', rows: 12000, ncol: 15, group: 'Financial', id: ['Claim_ID'], date: ['Claim_Submission_Date', 'Submission_Date', 'Claim_Date'] },
+    pharmacy: { file: 'MetroCare_Pharmacy_Inventory.csv', rows: 5000, ncol: 16, group: 'Pharmacy', id: ['Inventory_Record_ID'], date: ['Snapshot_Date'] }
+  };
+  const DEPT = ['Department_ID', 'Department', 'Department_Name', 'Dept_ID'];
+  const DOC = ['Doctor_ID', 'Consultant_ID', 'Attending_Doctor_ID', 'Surgeon_ID'];
+
+  const store = {};
+  const cleaning = [];
+  const has = k => !!store[k];
+  function matchFile(name) {
+    const n = norm(name.replace(/\.csv$/i, ''));
+    return Object.keys(DS).find(k => n.endsWith(norm(DS[k].file.replace('.csv', '')))) ||
+      Object.keys(DS).find(k => n.includes(norm(DS[k].file.replace(/^MetroCare_|\.csv$/g, ''))));
+  }
+  function col(k, ...cands) {
+    const s = store[k]; if (!s) return null;
+    const map = new Map(s.cols.map(c => [norm(c), c]));
+    for (const c of cands.flat()) if (map.has(norm(c))) return map.get(norm(c));
+    for (const c of cands.flat()) { const nc = norm(c); if (nc.length < 6) continue; const hit = s.cols.find(x => norm(x).includes(nc)); if (hit) return hit; }
+    return null;
+  }
+  const idCol = k => col(k, DS[k].id) || (store[k] && store[k].cols.find(c => /_id$/i.test(c)));
+  const dateCol = k => DS[k].date ? col(k, DS[k].date) : null;
+
+  function load(k, text, source) {
+    const p = parseCSV(text);
+    store[k] = { key: k, name: DS[k].file, cols: p.cols, rows: p.rows, source };
+    if (k === 'pharmacy') preparePharmacy();
+    if (k === 'medicine' || k === 'supplier') if (store.pharmacy) preparePharmacy();
+    if ((k === 'billing' || k === 'encounter') && store.billing && store.encounter) joinBillingDept();
+    return store[k];
+  }
+
+  /* Billing has no Department_ID/Doctor_ID column. They are joined from Encounter Master on Encounter_ID
+     (Encounter_ID is unique there, so each bill gets exactly one department and the join cannot double count). */
+  function joinBillingDept() {
+    const b = store.billing; if (b.cols.includes('Department_ID') && !b._joined) return;
+    const em = new Map(store.encounter.rows.map(r => [r.Encounter_ID, r])); let hit = 0;
+    b.rows.forEach(r => { const e = em.get(r.Encounter_ID); r.Department_ID = e ? e.Department_ID : ''; r.Doctor_ID = e ? e.Doctor_ID : ''; if (e) hit++; });
+    if (!b._joined) b.cols = b.cols.concat(['Department_ID', 'Doctor_ID']); b._joined = true;
+    const i = cleaning.findIndex(c => c.dataset === b.name); if (i >= 0) cleaning.splice(i, 1);
+    cleaning.push({ dataset: b.name, field: 'Department_ID, Doctor_ID', issue: 'Billing file has no department or doctor column', action: `Joined from MetroCare_Encounter_Master.csv on Encounter_ID for ${hit} of ${b.rows.length} bills (Encounter_ID is unique in Encounter Master, so no double counting).`, impact: 'Department and doctor filters now apply to revenue figures.' });
+  }
+
+  /* Cleaning is applied to the in-memory working copy only; original fields are never overwritten. */
+  function deriveStatus(r) {
+    const cur = num(r.Current_Stock), rl = num(r.Reorder_Level);
+    if (isNaN(cur) || isNaN(rl)) return '';
+    return cur === 0 ? 'Out of Stock' : cur <= rl ? 'Low Stock' : 'Adequate';
+  }
+  function preparePharmacy() {
+    const s = store.pharmacy; let blanks = 0, derivedCounts = {}, mismatch = 0;
+    const medName = new Map(), supName = new Map();
+    if (store.medicine) { const nc = col('medicine', 'Medicine_Name', 'Drug_Name', 'Name'); if (nc) store.medicine.rows.forEach(r => medName.set(r.Medicine_ID, r[nc])); }
+    if (store.supplier) { const nc = col('supplier', 'Supplier_Name', 'Name'); if (nc) store.supplier.rows.forEach(r => supName.set(r.Supplier_ID, r[nc])); }
+    s.rows.forEach(r => {
+      r._snap = toDate(r.Snapshot_Date); r._exp = toDate(r.Expiry_Date);
+      r._days = Math.round((r._exp - r._snap) / DAY);
+      r._cur = num(r.Current_Stock); r._rl = num(r.Reorder_Level); r._rq = num(r.Reorder_Quantity);
+      r._lead = num(r.Supplier_Lead_Time_Days);
+      r._derived = !r.Stock_Status;
+      r._status = r.Stock_Status || deriveStatus(r);
+      if (r._derived) { blanks++; derivedCounts[r._status] = (derivedCounts[r._status] || 0) + 1; }
+      else if (deriveStatus(r) !== r.Stock_Status) mismatch++;
+      r._med = medName.get(r.Medicine_ID) || '';
+      r._sup = supName.get(r.Supplier_ID) || '';
+    });
+    const i = cleaning.findIndex(c => c.dataset === s.name); if (i >= 0) cleaning.splice(i, 1);
+    cleaning.push({
+      dataset: s.name, field: 'Stock_Status', issue: `${blanks} records with blank Stock_Status`,
+      action: `Derived on working copy only (Current_Stock = 0 → Out of Stock; ≤ Reorder_Level → Low Stock; else Adequate): ${Object.entries(derivedCounts).map(([k, v]) => `${k} ${v}`).join(', ')}. Rule reproduces the recorded status on ${s.rows.length - blanks - mismatch} of ${s.rows.length - blanks} non-blank records.`,
+      impact: 'Headline counts use the recorded status; derived counts are reported separately.'
+    });
+  }
+
+  /* ---- Filtering ---- */
+  let deptMap = () => { const m = new Map(); if (store.department) { const n = col('department', 'Department_Name', 'Name', 'Department'); store.department.rows.forEach(r => m.set(r.Department_ID, n ? r[n] : r.Department_ID)); } return m; };
+  const deptLabel = v => deptMap().get(v) || v;
+  function filtered(k, F = {}, opt = {}) {
+    const s = store[k]; if (!s) return null;
+    const dc = opt.dateCol !== undefined ? opt.dateCol : dateCol(k);
+    const dep = col(k, DEPT), doc = col(k, DOC);
+    const applied = [], skipped = [];
+    const st = F.start ? toDate(F.start) : NaN, en = F.end ? toDate(F.end) + DAY - 1 : NaN;
+    let rows = s.rows;
+    if (!isNaN(st) || !isNaN(en)) {
+      if (dc) { rows = rows.filter(r => { const d = r._snap !== undefined && dc === 'Snapshot_Date' ? r._snap : toDate(r[dc]); return !isNaN(d) && (isNaN(st) || d >= st) && (isNaN(en) || d <= en); }); applied.push(`date on ${dc}`); }
+      else skipped.push('date');
+    }
+    if (F.dept) {
+      if (dep) { const name = deptLabel(F.dept); rows = rows.filter(r => r[dep] === F.dept || r[dep] === name); applied.push(`department on ${dep}`); }
+      else skipped.push('department');
+    }
+    if (F.doctor) {
+      if (doc) { rows = rows.filter(r => r[doc] === F.doctor); applied.push(`doctor on ${doc}`); }
+      else skipped.push('doctor');
+    }
+    return { rows, applied, skipped, dateCol: dc };
+  }
+  function rangeOf(k, rows) {
+    const dc = dateCol(k); if (!dc || !rows.length) return null;
+    let lo = Infinity, hi = -Infinity;
+    rows.forEach(r => { const d = dc === 'Snapshot_Date' && r._snap !== undefined ? r._snap : toDate(r[dc]); if (!isNaN(d)) { if (d < lo) lo = d; if (d > hi) hi = d; } });
+    return lo === Infinity ? null : [iso(lo), iso(hi)];
+  }
+  function periodText(k, rows, F) {
+    const r = rangeOf(k, rows); const dc = dateCol(k);
+    if (!r) return F.start || F.end ? `${F.start || '…'} to ${F.end || '…'}` : 'All records (no date column)';
+    return `${r[0]} to ${r[1]} (by ${dc}${F.start || F.end ? ', filtered' : ', full dataset'})`;
+  }
+
+  function result(o) {
+    return {
+      query: o.query || '', reporting_period: o.period || 'Not applicable', metric: o.metric, value: o.value ?? null,
+      unit: o.unit || '', breakdown: o.breakdown || [], insights: o.insights || [], limitations: o.limitations || [],
+      source_datasets: o.sources || [], function_call: o.call || null
+    };
+  }
+  const missing = (keys, metric, unit, call, query) => result({
+    query, metric, unit, call, value: null,
+    limitations: keys.filter(k => !has(k)).map(k => `${DS[k].file} is not available, so this value cannot be calculated.`),
+    sources: keys.map(k => DS[k].file)
+  });
+  const needCols = (k, cols, metric, unit, call, query) => result({
+    query, metric, unit, call, value: null, sources: [DS[k].file],
+    limitations: [`${DS[k].file} is loaded but the column(s) needed were not found: ${cols.join(', ')}. Available columns: ${store[k].cols.join(', ')}.`]
+  });
+  const pct = (a, b) => b ? a / b * 100 : NaN;
+  const statusNorm = v => norm(v).replace('canceled', 'cancelled');
+
+  /* ---- Function 5: get_pharmacy_stock ---- */
+  function pharmacyBase(a) {
+    let rows = filtered('pharmacy', { start: a.start_date, end: a.end_date }).rows;
+    if (a.medicine_id) rows = rows.filter(r => r.Medicine_ID.toUpperCase() === String(a.medicine_id).toUpperCase());
+    if (a.medicine_name) { const q = norm(a.medicine_name); rows = rows.filter(r => norm(r._med).includes(q) || norm(r.Medicine_ID).includes(q) || norm(r.Batch_ID).includes(q)); }
+    if (a.supplier_id) rows = rows.filter(r => r.Supplier_ID.toUpperCase() === String(a.supplier_id).toUpperCase());
+    return rows;
+  }
+  /* Point-in-time views used by the dashboard (same logic as the function). */
+  function pharmacyView(rows, view, snapshot_date) {
+    if (snapshot_date) { const d = toDate(snapshot_date); return rows.filter(r => r._snap === d); }
+    if (view === 'latest_snapshot_date' && rows.length) { const mx = Math.max(...rows.map(r => r._snap)); return rows.filter(r => r._snap === mx); }
+    if (view === 'latest_per_medicine') { const m = new Map(); rows.forEach(r => { const p = m.get(r.Medicine_ID); if (!p || r._snap > p._snap || (r._snap === p._snap && r.Inventory_Record_ID > p.Inventory_Record_ID)) m.set(r.Medicine_ID, r); }); return [...m.values()]; }
+    return rows;
+  }
+  function get_pharmacy_stock(a = {}, query = '') {
+    const call = { name: 'get_pharmacy_stock', args: a };
+    const metric = a.metric || 'stock_summary';
+    if (!has('pharmacy')) return missing(['pharmacy'], metric, '', call, query);
+    const F = { start: a.start_date, end: a.end_date };
+    let rows = pharmacyBase(a);
+    const sources = ['MetroCare_Pharmacy_Inventory.csv'].concat(store.medicine ? ['MetroCare_Medicine_Master.csv'] : [], store.supplier ? ['MetroCare_Supplier_Master.csv'] : []);
+    const lim = ['Stock status is relative to each record\'s Snapshot_Date. These are historical snapshots, not live inventory.'];
+    if (!store.medicine) lim.push('Medicine Master is not connected, so medicines are identified by Medicine_ID only.');
+    let view = a.view || (metric === 'replenishment' ? 'latest_snapshot_date' : 'all');
+    if (a.snapshot_date) { const d = toDate(a.snapshot_date); rows = rows.filter(r => r._snap === d); view = 'snapshot_date'; }
+    else if (view === 'latest_snapshot_date' && rows.length) { const mx = Math.max(...rows.map(r => r._snap)); rows = rows.filter(r => r._snap === mx); }
+    else if (view === 'latest_per_medicine') {
+      const m = new Map(); rows.forEach(r => { const p = m.get(r.Medicine_ID); if (!p || r._snap > p._snap || (r._snap === p._snap && r.Inventory_Record_ID > p.Inventory_Record_ID)) m.set(r.Medicine_ID, r); });
+      rows = [...m.values()];
+    }
+    const period = view === 'all' ? periodText('pharmacy', rows, F) :
+      view === 'latest_per_medicine' ? `Latest snapshot record per medicine${a.end_date ? ' as of ' + a.end_date : ''} (${rows.length} medicines)` :
+        `Snapshot_Date ${rows.length ? iso(rows[0]._snap) : (a.snapshot_date || 'n/a')}${view === 'latest_snapshot_date' ? ' (latest available snapshot in range)' : ''}`;
+    const viewLabel = { all: 'all snapshot records in the period', latest_snapshot_date: 'the latest available snapshot date', latest_per_medicine: 'the latest record per medicine', snapshot_date: 'the selected snapshot date' }[view];
+    const label = r => r.Medicine_ID + (r._med ? ' – ' + r._med : '');
+    const statusFilter = a.stock_status ? statusNorm(a.stock_status) : null;
+    if (statusFilter) rows = rows.filter(r => statusNorm(r._status) === statusFilter);
+    const ids = new Set(rows.map(r => r.Inventory_Record_ID));
+    const base = { query, call, period, sources };
+
+    if (metric === 'low_stock' || metric === 'out_of_stock') {
+      const want = metric === 'low_stock' ? 'Low Stock' : 'Out of Stock';
+      const rec = rows.filter(r => r.Stock_Status === want), der = rows.filter(r => r._derived && r._status === want);
+      const meds = countBy(rec.concat(der), label);
+      return result({
+        ...base, metric: `${want} inventory records (recorded Stock_Status)`, value: new Set(rec.map(r => r.Inventory_Record_ID)).size, unit: 'records',
+        breakdown: [{ label: 'Records with recorded status ' + want, value: rec.length }, { label: 'Additional blank-status records that meet the ' + want + ' rule (derived)', value: der.length },
+          { label: 'Distinct medicines affected (recorded + derived)', value: meds.length }, ...meds.slice(0, 10).map(([k, v]) => ({ label: k, value: v, note: 'records' }))],
+        insights: [`${rec.length} of ${ids.size} records in ${viewLabel} carry a recorded status of ${want}; ${der.length} more blank-status records meet the same rule.`, meds.length ? `Most frequent: ${meds[0][0]} (${meds[0][1]} records).` : 'No records matched.'],
+        limitations: lim.concat(['Counts are snapshot records (Inventory_Record_ID), not distinct medicines; one medicine can appear in many snapshots.'])
+      });
+    }
+    if (metric === 'near_expiry') {
+      const N = +a.expiry_window_days || 90;
+      const ne = rows.filter(r => r._days >= 0 && r._days <= N).sort((x, y) => x._days - y._days);
+      const expired = rows.filter(r => r._days < 0).length;
+      return result({
+        ...base, metric: `Records expiring within ${N} days of their Snapshot_Date`, value: ne.length, unit: 'records',
+        breakdown: [{ label: 'Distinct medicines', value: new Set(ne.map(r => r.Medicine_ID)).size }, { label: 'Already expired at snapshot', value: expired },
+          ...ne.slice(0, 15).map(r => ({ label: `${label(r)} · batch ${r.Batch_ID}`, value: r._days, note: `days left at snapshot ${r.Snapshot_Date}; expiry ${r.Expiry_Date}; stock ${r.Current_Stock}` }))],
+        insights: [`${ne.length} of ${rows.length} records were within ${N} days of expiry on their snapshot date, covering ${new Set(ne.map(r => r.Medicine_ID)).size} medicines.`, expired ? `${expired} records were already past expiry when snapshotted.` : 'No record was past expiry at its snapshot date.'],
+        limitations: lim.concat([`Days to expiry = Expiry_Date − Snapshot_Date for each record; window ${N} days.`]), _rows: ne
+      });
+    }
+    if (metric === 'replenishment') {
+      const rp = rows.filter(r => r._cur <= r._rl).sort((x, y) => x._cur - y._cur);
+      return result({
+        ...base, metric: `Records at or below Reorder_Level in ${viewLabel}`, value: rp.length, unit: 'records',
+        breakdown: rp.slice(0, 25).map(r => ({ label: `${label(r)} · ${r.Inventory_Record_ID}`, value: r._rq, note: `reorder qty; stock ${r.Current_Stock} vs reorder level ${r.Reorder_Level}; supplier ${r.Supplier_ID}${r._sup ? ' ' + r._sup : ''}, lead time ${r.Supplier_Lead_Time_Days} days; snapshot ${r.Snapshot_Date}` })),
+        insights: [`${rp.length} of ${rows.length} records in ${viewLabel} need replenishment; total suggested Reorder_Quantity ${sum(rp.map(r => r._rq)).toLocaleString('en-IN')} units.`],
+        limitations: lim.concat(['Reorder_Quantity is taken from the file (it equals 2 × Reorder_Level − Current_Stock for flagged records).']), _rows: rp
+      });
+    }
+    if (metric === 'supplier_lead_time') {
+      const m = new Map(); const slc = store.supplier ? col('supplier', 'Average_Lead_Time_Days', 'Lead_Time_Days') : null;
+      if (slc) store.supplier.rows.filter(r => !a.supplier_id || r.Supplier_ID.toUpperCase() === String(a.supplier_id).toUpperCase()).forEach(r => m.set(r.Supplier_ID, num(r[slc])));
+      else rows.forEach(r => m.set(r.Supplier_ID, Math.max(m.get(r.Supplier_ID) ?? -1, r._lead)));
+      const arr = [...m].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
+      const top = arr.length ? arr[0][1] : null, ties = arr.filter(x => x[1] === top).map(x => x[0]);
+      const sn = id => { const nc = store.supplier && col('supplier', 'Supplier_Name'); const r = nc && store.supplier.rows.find(x => x.Supplier_ID === id); return r ? ' – ' + r[nc] : ''; };
+      return result({
+        ...base, metric: 'Supplier with the longest Supplier_Lead_Time_Days', value: ties.join(', ') || null, unit: 'supplier',
+        breakdown: arr.map(([k, v]) => ({ label: k + sn(k), value: v, note: 'days' })),
+        insights: [top != null ? `${ties.join(', ')} has the longest lead time at ${top} days.` : 'No records.'],
+        limitations: [slc ? `Lead time from ${slc} in Supplier Master. It matches Supplier_Lead_Time_Days in the inventory file for every supplier.` : 'Supplier Master is not available; lead time is read from Supplier_Lead_Time_Days in the inventory file instead.'],
+        sources: slc ? ['MetroCare_Supplier_Master.csv'] : sources
+      });
+    }
+    // stock_summary
+    const st = countBy(rows, r => r.Stock_Status || '(blank)');
+    return result({
+      ...base, metric: 'Pharmacy stock summary', value: ids.size, unit: 'inventory records',
+      breakdown: [...st.map(([k, v]) => ({ label: 'Stock_Status: ' + k, value: v })), { label: 'Distinct medicines', value: distinct(rows, 'Medicine_ID') }, { label: 'Distinct suppliers', value: distinct(rows, 'Supplier_ID') },
+        { label: 'Total Current_Stock (units, summed across snapshot records)', value: sum(rows.map(r => r._cur)) }],
+      insights: [`${ids.size} inventory records in ${viewLabel}.`],
+      limitations: lim.concat(['Summing Current_Stock across different snapshot dates is not a point-in-time stock level.'])
+    });
+  }
+
+  /* ---- Function 2: get_bed_occupancy ---- */
+  const INACTIVE = ['inactive', 'maintenance', 'undermaintenance', 'decommissioned', 'closed', 'outofservice', 'blocked', 'no', 'false', '0', 'n'];
+  function get_bed_occupancy(a = {}, query = '') {
+    const call = { name: 'get_bed_occupancy', args: a }, metric = 'Bed occupancy rate';
+    if (!has('bed_master') || !has('bed_occ')) return missing(['bed_master', 'bed_occ'], metric, 'percentage', call, query);
+    const bs = col('bed_master', 'Bed_Status', 'Is_Active', 'Active_Status', 'Status');
+    const ward = col('bed_master', 'Ward_Name', 'Ward', 'Ward_ID'), dep = col('bed_master', DEPT);
+    const os = col('bed_occ', 'Occupancy_Start'), oe = col('bed_occ', 'Occupancy_End'), ob = col('bed_occ', 'Bed_ID');
+    if (!os || !ob) return needCols('bed_occ', ['Bed_ID', 'Occupancy_Start', 'Occupancy_End'], metric, 'percentage', call, query);
+    let beds = store.bed_master.rows.filter(r => !bs || !INACTIVE.includes(norm(r[bs])));
+    if (a.department_id && dep) beds = beds.filter(r => r[dep] === a.department_id || r[dep] === deptLabel(a.department_id));
+    if (a.ward_id && ward) beds = beds.filter(r => norm(r[ward]) === norm(a.ward_id));
+    const D = a.reporting_date ? toDate(a.reporting_date) : (() => { let mx = -Infinity; store.bed_occ.rows.forEach(r => { const d = toDate(r[os]); if (d > mx) mx = d; }); return dayOf(mx); })();
+    const eligible = new Set(beds.map(r => r.Bed_ID));
+    const occ = new Set();
+    store.bed_occ.rows.forEach(r => { const s = dayOf(toDate(r[os])), e = oe ? toDate(r[oe]) : NaN; if (!isNaN(s) && s <= D && (isNaN(e) || dayOf(e) >= D) && eligible.has(r[ob])) occ.add(r[ob]); });
+    const wardOf = new Map(beds.map(r => [r.Bed_ID, ward ? r[ward] : 'All beds']));
+    const wards = new Map(); beds.forEach(r => { const w = wardOf.get(r.Bed_ID); const o = wards.get(w) || { e: 0, o: 0 }; o.e++; if (occ.has(r.Bed_ID)) o.o++; wards.set(w, o); });
+    const bd = [...wards].map(([w, o]) => ({ label: w, value: round(pct(o.o, o.e), 1), note: `${o.o} occupied / ${o.e} eligible beds` })).sort((x, y) => y.value - x.value);
+    return result({
+      query, call, metric, unit: 'percentage', value: round(pct(occ.size, eligible.size), 2), period: `Point in time: ${iso(D)} (historical)`,
+      breakdown: [{ label: 'Occupied beds (numerator)', value: occ.size }, { label: 'Eligible active beds (denominator)', value: eligible.size }, { label: 'Available beds', value: eligible.size - occ.size }, ...bd],
+      insights: [`${occ.size} of ${eligible.size} eligible beds were occupied on ${iso(D)}.`, bd.length ? `Highest ward occupancy: ${bd[0].label} at ${bd[0].value}%.` : ''],
+      limitations: [`A bed counts as occupied when ${os} ≤ date ≤ ${oe || 'open end'} (blank end = still occupied).`, bs ? `Beds with ${bs} in an inactive/maintenance state are excluded from the denominator.` : 'No bed status column found; all beds treated as active.', 'Historical status, not live.'],
+      sources: [DS.bed_master.file, DS.bed_occ.file]
+    });
+  }
+
+  /* ---- Function 3: get_ot_utilisation ---- */
+  function workingDays(st, en, excludeSunday = true) { let n = 0; for (let d = dayOf(st); d <= en; d += DAY) if (!excludeSunday || new Date(d).getUTCDay() !== 0) n++; return n; }
+  function get_ot_utilisation(a = {}, query = '') {
+    const call = { name: 'get_ot_utilisation', args: a }, metric = 'Estimated OT utilisation';
+    if (!has('ot_tx')) return missing(['ot_tx', 'ot_master'], metric, 'percentage', call, query);
+    const ot = col('ot_tx', 'OT_Unit_ID', 'OT_ID', 'Theatre_ID', 'OT_Room'), stc = col('ot_tx', 'Procedure_Status', 'Surgery_Status', 'Status');
+    let dur = col('ot_tx', 'Actual_Duration_Minutes', 'Duration_Minutes', 'Procedure_Duration_Minutes', 'Actual_Duration', 'Duration');
+    const delay = col('ot_tx', 'Delay_Minutes', 'Start_Delay_Minutes', 'Delay');
+    if (!ot) return needCols('ot_tx', ['OT_ID'], metric, 'percentage', call, query);
+    const f = filtered('ot_tx', { start: a.start_date, end: a.end_date }); let rows = f.rows;
+    if (a.ot_unit_id) rows = rows.filter(r => norm(r[ot]) === norm(a.ot_unit_id));
+    const done = rows.filter(r => !stc || statusNorm(r[stc]) === 'completed');
+    const rg = a.start_date && a.end_date ? [a.start_date, a.end_date] : rangeOf('ot_tx', rows) || [];
+    const days = rg.length ? workingDays(toDate(rg[0]), toDate(rg[1]), a.exclude_sundays !== false) : NaN;
+    const hrsCol = has('ot_master') ? col('ot_master', 'Daily_Capacity_Hours', 'Available_Hours_Per_Day', 'Operating_Hours_Per_Day', 'Daily_Hours', 'Operating_Hours') : null;
+    const hrsMap = new Map(); if (hrsCol) { const k = col('ot_master', 'OT_Unit_ID', 'OT_ID', 'Theatre_ID'); store.ot_master.rows.forEach(r => hrsMap.set(r[k], num(r[hrsCol]))); }
+    const H = +a.hours_per_day || 8;
+    const per = new Map(); rows.forEach(r => { const o = per.get(r[ot]) || { n: 0, c: 0, m: 0, d: [] }; o.n++; if (!stc || statusNorm(r[stc]) === 'completed') { o.c++; o.m += dur ? num(r[dur]) || 0 : 0; } if (delay) o.d.push(num(r[delay])); per.set(r[ot], o); });
+    const bd = [...per].map(([k, o]) => { const h = hrsMap.get(k) || H; return { label: k, value: dur ? round(pct(o.m, days * h * 60), 1) : null, note: `${o.c} completed of ${o.n}; avg duration ${dur ? round(o.m / o.c, 1) : 'n/a'} min; avg delay ${delay ? round(mean(o.d), 1) : 'n/a'} min; capacity ${days} days × ${h} h`, completed: o.c, avgDur: dur ? o.m / o.c : NaN, raw: dur ? pct(o.m, days * h * 60) : -1 } }).sort((x, y) => y.raw - x.raw);
+    const totM = sum(done.map(r => dur ? num(r[dur]) : NaN)); const units = per.size || 1;
+    const capH = [...per.keys()].reduce((s, k) => s + (hrsMap.get(k) || H), 0);
+    return result({
+      query, call, metric: metric + ' (ESTIMATED)', unit: 'percentage', value: dur ? round(pct(totM, days * capH * 60), 2) : null,
+      period: rg.length ? `${rg[0]} to ${rg[1]}` : 'n/a', breakdown: bd,
+      insights: [`${done.length} completed procedures across ${per.size} OT units.`, dur ? `Average completed procedure duration: ${round(mean(done.map(r => num(r[dur]))), 2)} minutes (${dur}).` : '', delay ? `Average start delay: ${round(mean(done.map(r => num(r[delay]))), 2)} minutes (${delay}).` : '', bd.length ? `Highest estimated utilisation: ${bd[0].label}.` : '', `Most completed procedures: ${[...bd].sort((x, y) => y.completed - x.completed)[0]?.label || 'n/a'}.`],
+      limitations: [`Estimated: capacity assumes ${a.exclude_sundays === false ? 'all calendar days' : 'Monday–Saturday operating days'} in the period and ${hrsCol ? hrsCol + ' from OT Master (fallback ' + H + ' h)' : H + ' operating hours per OT per day'}; no operating calendar is supplied.`, dur ? `Uses ${dur} of completed procedures only.` : 'No duration column found, utilisation cannot be calculated.'],
+      sources: [DS.ot_tx.file].concat(has('ot_master') ? [DS.ot_master.file] : [])
+    });
+  }
+
+  /* ---- Function 4: get_claims_summary ---- */
+  const RESOLVED = ['approved', 'denied', 'rejected', 'settled', 'paid', 'partiallyapproved', 'partiallysettled', 'closed', 'partiallypaid'];
+  const isDenied = v => ['denied', 'rejected'].includes(statusNorm(v));
+  function get_claims_summary(a = {}, query = '') {
+    const call = { name: 'get_claims_summary', args: a }, metric = a.metric || 'summary';
+    if (!has('claims')) return missing(['claims'], 'Insurance claims ' + metric, '', call, query);
+    const st = col('claims', 'Claim_Status', 'Status'), pv = col('claims', 'Insurance_Provider', 'Provider_Name', 'Insurance_Company', 'Payer', 'Provider', 'Insurer');
+    const rs = col('claims', 'Denial_Reason', 'Rejection_Reason', 'Reason'), tat = col('claims', 'Claim_TAT_Days', 'TAT_Days', 'Turnaround_Days', 'Processing_Days', 'TAT');
+    const sd = col('claims', 'Claim_Submission_Date', 'Submission_Date', 'Claim_Date'), ed = col('claims', 'Claim_Resolution_Date', 'Settlement_Date', 'Resolution_Date', 'Decision_Date', 'Approval_Date', 'Closure_Date');
+    const amt = col('claims', 'Claim_Amount', 'Claimed_Amount'), ap = col('claims', 'Approved_Amount', 'Settled_Amount');
+    if (!st) return needCols('claims', ['Claim_Status'], metric, '', call, query);
+    let rows = filtered('claims', { start: a.start_date, end: a.end_date }).rows;
+    if (a.provider && pv) rows = rows.filter(r => norm(r[pv]).includes(norm(a.provider)));
+    if (a.status) rows = rows.filter(r => statusNorm(r[st]) === statusNorm(a.status));
+    const idc = idCol('claims'), n = distinct(rows, idc);
+    const den = rows.filter(r => isDenied(r[st])), res = rows.filter(r => RESOLVED.includes(statusNorm(r[st])));
+    const tats = res.map(r => tat ? num(r[tat]) : (sd && ed ? (toDate(r[ed]) - toDate(r[sd])) / DAY : NaN)).filter(x => !isNaN(x));
+    const base = { query, call, period: periodText('claims', rows, { start: a.start_date, end: a.end_date }), sources: [DS.claims.file] };
+    const lim = ['TAT is calculated for resolved claims only; pending claims are excluded.', 'Denial reasons are reported as recorded; causes are not inferred.'];
+    if (metric === 'denied_count') return result({ ...base, metric: 'Denied claims', value: distinct(den, idc), unit: 'claims', breakdown: rs ? countBy(den, rs).slice(0, 10).map(([k, v]) => ({ label: k, value: v })) : [], insights: [`${distinct(den, idc)} of ${n} claims denied/rejected (${round(pct(den.length, n), 2)}%).`], limitations: lim });
+    if (metric === 'provider_denials') { if (!pv) return needCols('claims', ['Insurance_Provider'], 'Denials by provider', '', call, query); const c = countBy(den, pv); return result({ ...base, metric: 'Provider with the highest denial count', value: c[0]?.[0] ?? null, unit: 'provider', breakdown: c.map(([k, v]) => ({ label: k, value: v, note: 'denied claims' })), insights: c.length ? [`${c[0][0]} has the most denials (${c[0][1]}).`] : [], limitations: lim }); }
+    if (metric === 'avg_tat') return result({ ...base, metric: 'Average claim TAT (resolved claims)', value: tats.length ? round(mean(tats), 2) : null, unit: 'days', breakdown: [{ label: 'Resolved claims used', value: tats.length }, { label: 'Pending/unresolved claims excluded', value: rows.length - res.length }], insights: [], limitations: lim.concat(tat ? [`Uses ${tat}.`] : sd && ed ? [`TAT = ${ed} − ${sd}.`] : ['No TAT or date columns found.']) });
+    return result({
+      ...base, metric: 'Insurance claims summary', value: n, unit: 'claims',
+      breakdown: [...countBy(rows, st).map(([k, v]) => ({ label: 'Status: ' + k, value: v })), { label: 'Denied/rejected', value: den.length }, { label: 'Average TAT, resolved only (days)', value: round(mean(tats), 2) },
+        ...(amt ? [{ label: 'Total claimed amount', value: round(sum(rows.map(r => num(r[amt])))) }] : []), ...(ap ? [{ label: 'Total approved amount', value: round(sum(rows.map(r => num(r[ap])))) }] : []),
+        ...(pv ? countBy(den, pv).slice(0, 5).map(([k, v]) => ({ label: 'Denials – ' + k, value: v })) : []), ...(rs ? countBy(den, rs).slice(0, 5).map(([k, v]) => ({ label: 'Reason – ' + k, value: v })) : [])],
+      insights: [`${n} claims; ${den.length} denied; ${res.length} resolved.`], limitations: lim
+    });
+  }
+
+  /* ---- Function 1: calculate_hospital_kpi ---- */
+  const KPI = {
+    unique_patients: { label: 'Unique registered patients', ds: ['patient'], unit: 'patients', fn: (F) => { const f = filtered('patient', F); return { value: distinct(f.rows, idCol('patient')), f }; } },
+    patients_by_city: { label: 'Patients by city', ds: ['patient'], unit: 'patients', fn: F => byCat('patient', F, ['City', 'City_Name', 'Location'], true) },
+    patients_by_gender: { label: 'Patients by gender', ds: ['patient'], unit: 'patients', fn: F => byCat('patient', F, ['Gender', 'Sex'], true) },
+    appointment_count: { label: 'Appointments', ds: ['appointment'], unit: 'appointments', fn: F => { const f = filtered('appointment', F); return { value: distinct(f.rows, idCol('appointment')), f }; } },
+    appointments_by_department: { label: 'Appointments by department', ds: ['appointment'], unit: 'appointments', fn: F => byCat('appointment', F, DEPT, true, deptLabel) },
+    no_show_rate: { label: 'No-show rate', ds: ['appointment'], unit: 'percentage', fn: F => apptRate(F, 'noshow') },
+    cancellation_rate: { label: 'Cancellation rate', ds: ['appointment'], unit: 'percentage', fn: F => apptRate(F, 'cancelled') },
+    completion_rate: { label: 'Appointment completion rate', ds: ['appointment'], unit: 'percentage', fn: F => apptRate(F, 'completed') },
+    encounter_count: { label: 'Encounters', ds: ['encounter'], unit: 'encounters', fn: F => { const f = filtered('encounter', F); return { value: distinct(f.rows, idCol('encounter')), f }; } },
+    ipd_encounters: { label: 'IPD encounters', ds: ['encounter'], unit: 'encounters', fn: F => { const f = filtered('encounter', F); const t = col('encounter', 'Encounter_Type', 'Visit_Type', 'Patient_Type', 'Type'); if (!t) return { err: ['Encounter_Type'] }; const ipd = f.rows.filter(r => /ipd|inpatient/.test(norm(r[t]))); return { value: distinct(ipd, idCol('encounter')), f, bd: countBy(f.rows, t).map(([k, v]) => ({ label: k, value: v })) }; } },
+    admission_count: { label: 'Admissions', ds: ['admission'], unit: 'admissions', fn: F => { const f = filtered('admission', F); return { value: distinct(f.rows, idCol('admission')), f }; } },
+    avg_length_of_stay: { label: 'Average length of stay', ds: ['admission'], unit: 'days', fn: F => { const f = filtered('admission', F); const l = col('admission', 'Length_of_Stay_Days', 'Length_of_Stay', 'LOS_Days', 'LOS'); const ad = col('admission', 'Admission_Date', 'Admit_Date'), dd = col('admission', 'Discharge_Date'); const v = f.rows.map(r => l ? num(r[l]) : (ad && dd ? (toDate(r[dd]) - toDate(r[ad])) / DAY : NaN)); if (!l && !(ad && dd)) return { err: ['Length_of_Stay or Admission_Date + Discharge_Date'] }; return { value: round(mean(v), 2), f, note: l ? `Uses ${l}; rows with blank LOS excluded.` : `LOS = ${dd} − ${ad}; admissions without discharge excluded.` }; } },
+    readmission_30d_rate: { label: '30-day readmission rate', ds: ['admission'], unit: 'percentage', fn: F => readmit(F) },
+    ed_visits: { label: 'ED visits', ds: ['ed'], unit: 'visits', fn: F => { const f = filtered('ed', F); return { value: distinct(f.rows, idCol('ed')), f }; } },
+    ed_avg_wait: { label: 'Average ED waiting time', ds: ['ed'], unit: 'minutes', fn: F => avgCol('ed', F, ['ED_Wait_Time_Minutes', 'Waiting_Time_Minutes', 'Wait_Time_Minutes', 'Waiting_Time', 'Door_To_Doctor_Minutes']) },
+    ed_avg_tat: { label: 'Average ED turnaround time', ds: ['ed'], unit: 'minutes', fn: F => avgCol('ed', F, ['ED_Turnaround_Minutes', 'ED_TAT_Minutes', 'Turnaround_Time_Minutes', 'TAT_Minutes', 'Length_Of_Stay_Minutes', 'Turnaround_Time']) },
+    ed_admission_rate: { label: 'ED visits resulting in admission', ds: ['ed'], unit: 'percentage', fn: F => { const f = filtered('ed', F); const d = col('ed', 'Disposition', 'ED_Disposition', 'Outcome', 'Admitted', 'Admission_Flag'); if (!d) return { err: ['Disposition'] }; const adm = f.rows.filter(r => /admit|^yes$|^y$|^1$|^true$/.test(norm(r[d]))); return { value: round(pct(adm.length, f.rows.length), 2), f, bd: countBy(f.rows, d).map(([k, v]) => ({ label: k, value: v })), note: `Admitted = ${d} contains "admit" or is yes/true.` }; } },
+    gross_revenue: { label: 'Gross revenue', ds: ['billing'], unit: 'INR', fn: F => sumCol('billing', F, ['Gross_Amount', 'Gross_Revenue', 'Total_Amount', 'Bill_Amount']) },
+    net_revenue: { label: 'Net revenue', ds: ['billing'], unit: 'INR', fn: F => sumCol('billing', F, ['Net_Amount', 'Net_Revenue', 'Net_Bill_Amount']) },
+    amount_collected: { label: 'Amount collected', ds: ['billing'], unit: 'INR', fn: F => sumCol('billing', F, ['Amount_Paid', 'Paid_Amount', 'Amount_Collected', 'Collected_Amount']) },
+    outstanding_amount: { label: 'Outstanding amount', ds: ['billing'], unit: 'INR', fn: F => { const c = col('billing', 'Outstanding_Amount', 'Balance_Amount', 'Outstanding', 'Balance_Due'); if (c) return sumCol('billing', F, [c]); const n = col('billing', 'Net_Amount'), p = col('billing', 'Amount_Paid', 'Paid_Amount'); if (!n || !p) return { err: ['Outstanding_Amount'] }; const f = filtered('billing', F); return { value: round(sum(f.rows.map(r => num(r[n]) - num(r[p])))), f, note: `Outstanding = ${n} − ${p}.` }; } },
+    avg_bill_value: { label: 'Average bill value (gross per bill)', ds: ['billing'], unit: 'INR', fn: F => { const f = filtered('billing', F); const g = col('billing', 'Gross_Amount', 'Total_Amount', 'Bill_Amount'), nn = col('billing', 'Net_Amount'); if (!g) return { err: ['Gross_Amount'] }; const n = distinct(f.rows, idCol('billing')); return { value: round(sum(f.rows.map(r => num(r[g]))) / n), f, bd: nn ? [{ label: 'Average net per bill', value: round(sum(f.rows.map(r => num(r[nn]))) / n) }] : [], note: `Sum of ${g} ÷ distinct ${idCol('billing')}.` }; } },
+    active_staff: { label: 'Active staff members', ds: ['staff'], unit: 'staff', fn: F => { const s = col('staff', 'Employment_Status', 'Status', 'Active_Status', 'Is_Active'); const base = filtered('staff', { dept: F.dept }).rows; const rows = s ? base.filter(r => /active|yes|true|^1$|^y$/.test(norm(r[s])) && !/inactive/.test(norm(r[s]))) : base; return { value: distinct(rows, idCol('staff')), f: { rows, applied: [], skipped: [] }, note: s ? `Active per ${s}.` : 'No status column; all staff counted.' }; } },
+    attendance_rate: { label: 'Staff attendance rate', ds: ['roster'], unit: 'percentage', fn: F => { const f = filtered('roster', F); const a = col('roster', 'Attendance_Status', 'Attendance', 'Status'); if (!a) return { err: ['Attendance_Status'] }; const pres = f.rows.filter(r => /present|late/.test(norm(r[a]))).length; return { value: round(pct(pres, f.rows.length), 2), f, bd: countBy(f.rows, a).map(([k, v]) => ({ label: k, value: v })), note: `Present (incl. "late") ÷ all rostered shifts, from ${a}.` }; } },
+    overtime_by_department: { label: 'Overtime hours by department', ds: ['roster'], unit: 'hours', fn: F => { const f = filtered('roster', F); const o = col('roster', 'Overtime_Hours', 'OT_Hours', 'Overtime'); if (!o) return { err: ['Overtime_Hours'] }; let d = col('roster', DEPT); let dm = null; if (!d && has('staff')) { const sd = col('staff', DEPT); dm = new Map(store.staff.rows.map(r => [r.Staff_ID, r[sd]])); } if (!d && !dm) return { err: ['Department_ID (roster) or Staff Master'] }; const m = new Map(); f.rows.forEach(r => { const k = deptLabel(d ? r[d] : dm.get(r.Staff_ID) || '(unmapped)'); m.set(k, (m.get(k) || 0) + (num(r[o]) || 0)); }); const bd = [...m].sort((x, y) => y[1] - x[1]).map(([k, v]) => ({ label: k, value: round(v, 1), note: 'hours' })); return { value: bd[0]?.label ?? null, f, bd, note: d ? `Department from roster ${d}.` : 'Department joined from Staff Master on Staff_ID (one-to-one, no double counting).' }; } },
+    inventory_records: { label: 'Inventory records', ds: ['pharmacy'], unit: 'records', fn: F => { const f = filtered('pharmacy', F); return { value: distinct(f.rows, 'Inventory_Record_ID'), f }; } }
+  };
+  function byCat(k, F, cands, top, lab = x => x) { const f = filtered(k, F); const c = col(k, cands); if (!c) return { err: [cands[0]] }; const idc = idCol(k); const m = new Map(); f.rows.forEach(r => { const kk = lab(r[c] || '(blank)'); if (!m.has(kk)) m.set(kk, new Set()); m.get(kk).add(r[idc]); }); const bd = [...m].map(([kk, s]) => ({ label: kk, value: s.size })).sort((x, y) => y.value - x.value); return { value: top ? bd[0]?.label ?? null : bd.length, f, bd, note: `Distinct ${idc} per ${c}.` }; }
+  function apptRate(F, which) {
+    const f = filtered('appointment', F); const s = col('appointment', 'Appointment_Status', 'Status'); if (!s) return { err: ['Appointment_Status'] };
+    const c = countBy(f.rows, r => statusNorm(r[s])); const g = k => (c.find(x => x[0] === k) || [0, 0])[1];
+    const ns = g('noshow'), cp = g('completed'), cn = g('cancelled'), tot = f.rows.length;
+    const v = which === 'noshow' ? pct(ns, cp + ns) : which === 'cancelled' ? pct(cn, tot) : pct(cp, tot);
+    return { value: round(v, 2), f, bd: [{ label: 'Completed', value: cp }, { label: 'No-Show', value: ns }, { label: 'Cancelled', value: cn }, { label: 'All appointments', value: tot }], note: which === 'noshow' ? 'No-show rate = No-Show ÷ (Completed + No-Show); cancelled appointments excluded from the denominator.' : `Rate = ${which} ÷ all appointments.` };
+  }
+  function avgCol(k, F, cands) { const f = filtered(k, F); const c = col(k, cands); if (!c) return { err: [cands[0]] }; return { value: round(mean(f.rows.map(r => num(r[c]))), 2), f, note: `Mean of ${c}; blanks excluded.` }; }
+  function sumCol(k, F, cands) { const f = filtered(k, F); const c = col(k, cands); if (!c) return { err: [cands[0]] }; return { value: round(sum(f.rows.map(r => num(r[c])))), f, note: `Sum of ${c} across distinct bill rows.` }; }
+  function readmit(F) {
+    const f = filtered('admission', F);
+    const ad = col('admission', 'Admission_Date'), dd = col('admission', 'Discharge_Date'), pid = col('admission', 'Patient_ID'), aid = idCol('admission');
+    const flag = col('admission', 'Readmitted_Within_30_Days', 'Readmission_30_Days', 'Readmitted_30_Days', 'Readmission_Flag');
+    const win = col('admission', 'Readmission_Window_Complete');
+    if (!ad || !dd || !pid) return { err: ['Patient_ID, Admission_Date, Discharge_Date'] };
+    const all = store.admission.rows.map(r => ({ id: r[aid], p: r[pid], a: toDate(r[ad]), d: toDate(r[dd]) })).filter(r => !isNaN(r.a));
+    const maxD = Math.max(...all.map(r => r.a)); const byP = new Map(); all.forEach(r => { if (!byP.has(r.p)) byP.set(r.p, []); byP.get(r.p).push(r); });
+    const yes = v => /yes|true|^1$|^y$/.test(norm(v));
+    const idx = f.rows.filter(r => !isNaN(toDate(r[dd])) && (win ? yes(r[win]) : toDate(r[dd]) <= maxD - 30 * DAY));
+    let re = 0; idx.forEach(r => { const d = toDate(r[dd]); if (byP.get(r[pid]).some(x => x.id !== r[aid] && x.a > d && x.a - d <= 30 * DAY)) re++; });
+    const flagged = flag ? f.rows.filter(r => yes(r[flag])).length : null;
+    const bd = [{ label: 'Index discharges with a complete 30-day window', value: idx.length }, { label: 'Readmitted within 30 days (calculated from admission dates)', value: re }];
+    if (flag) bd.push({ label: `Recorded ${flag} = 1`, value: flagged });
+    const note = [`Rate = patients readmitted within 30 days of discharge ÷ index discharges. Index = ${win ? `${win} = Yes` : `discharges on or before ${iso(maxD - 30 * DAY)}`}, so every index stay has a full 30-day observation window.`];
+    if (flag && flagged !== re) note.push(`The recorded ${flag} column flags ${flagged} admissions, but ${re} index stays have a later admission of the same patient within 30 days. The headline uses the calculated value; this data inconsistency should be reviewed.`);
+    return { value: round(pct(re, idx.length), 2), f, bd, note: note.join(' ') };
+  }
+  function calculate_hospital_kpi(a = {}, query = '') {
+    const call = { name: 'calculate_hospital_kpi', args: a }; const k = KPI[a.kpi_name];
+    if (!k) return result({ query, call, metric: a.kpi_name || 'unknown', value: null, limitations: [`Unsupported KPI "${a.kpi_name}". The data/functions do not support it. Supported: ${Object.keys(KPI).join(', ')}.`] });
+    if (!k.ds.every(has)) return missing(k.ds, k.label, k.unit, call, query);
+    const F = { start: a.start_date, end: a.end_date, dept: a.department_id, doctor: a.doctor_id };
+    const r = k.fn(F);
+    if (r.err) return needCols(k.ds[0], r.err, k.label, k.unit, call, query);
+    const lim = [];
+    if (r.note) lim.push(r.note);
+    if (r.f && r.f.skipped.length) lim.push(`Filter(s) not applicable to ${DS[k.ds[0]].file} (no matching column): ${r.f.skipped.join(', ')}.`);
+    if (k.ds[0] === 'pharmacy') lim.push('Historical snapshot records, not live stock.');
+    const v = r.value;
+    return result({
+      query, call, metric: k.label, value: v, unit: k.unit, period: r.f ? periodText(k.ds[0], r.f.rows, F) : 'All records',
+      breakdown: r.bd || [], insights: v != null ? [`${k.label}: ${typeof v === 'number' ? v.toLocaleString('en-IN') : v}${k.unit === 'percentage' ? '%' : ''}.`] : [], limitations: lim, sources: k.ds.map(x => DS[x].file)
+    });
+  }
+
+  /* ---- Document grounding (Lab C): only documents the user uploads ---- */
+  const docs = [];
+  const STOP = new Set('a an the of to for in on and or is are was were be what which how does do did say says about according uploaded document documents sop policy process any per with from by at as that this it its describe describes section there please tell me show'.split(' '));
+  function addDocument(name, text) {
+    const lines = text.replace(/\r/g, '').split('\n');
+    const chunks = []; let sec = 'Start of document', buf = [];
+    const isHead = l => /^#{1,6}\s/.test(l) || /^(section|chapter|part|article)\s+[\w.]+/i.test(l) || /^\d+(\.\d+)*[.)]?\s+[A-Z][^.]{0,80}$/.test(l) || (/^[A-Z][A-Z0-9 &\-\/,]{3,70}$/.test(l) && l === l.toUpperCase());
+    const flush = () => { const t = buf.join(' ').replace(/\s+/g, ' ').trim(); if (t) t.match(/[^.!?]+[.!?]*/g).reduce((acc, s) => { if (!acc.length || acc[acc.length - 1].length > 600) acc.push(''); acc[acc.length - 1] += s; return acc; }, []).forEach(p => chunks.push({ doc: name, section: sec, text: p.trim() })); buf = []; };
+    lines.forEach(l => { const t = l.trim(); if (!t) return; if (isHead(t)) { flush(); sec = t.replace(/^#+\s*/, ''); } else buf.push(t); });
+    flush();
+    const i = docs.findIndex(d => d.name === name); if (i >= 0) docs.splice(i, 1);
+    docs.push({ name, chunks, chars: text.length });
+    return chunks.length;
+  }
+  const toks = s => String(s).toLowerCase().match(/[a-z0-9]+/g)?.filter(w => !STOP.has(w) && w.length > 2).map(w => w.replace(/(ies|es|s|ing|ed)$/, '')) || [];
+  function search_documents(a = {}, query = '') {
+    const call = { name: 'search_documents', args: a }; const q = [...new Set(toks(a.query || query))];
+    if (!docs.length) return result({ query, call, metric: 'Document-grounded answer', value: null, limitations: ['No reference documents have been uploaded. Upload authorised SOPs/policies under AI Management Assistant → Documents. The MetroCare ZIP does not contain policy documents.'], sources: [] });
+    const scored = docs.flatMap(d => d.chunks).map(c => { const ct = new Set(toks(c.section + ' ' + c.text)); const hit = q.filter(w => ct.has(w)); return { c, s: hit.length / (q.length || 1), hit }; }).filter(x => x.hit.length >= Math.min(2, q.length) && x.s >= 0.4).sort((x, y) => y.s - x.s);
+    if (!scored.length) return result({ query, call, metric: 'Document-grounded answer', value: null, insights: ['I cannot find this information in the uploaded documents.'], limitations: [`Searched ${docs.length} document(s): ${docs.map(d => d.name).join(', ')}.`], sources: docs.map(d => d.name) });
+    const top = scored.slice(0, 3);
+    return result({
+      query, call, metric: 'Document-grounded answer', value: top[0].c.text, unit: 'passage',
+      breakdown: top.map(x => ({ label: `${x.c.doc} › ${x.c.section}`, value: Math.round(x.s * 100) + '% term match', note: x.c.text })),
+      insights: [`Answer source: ${top[0].c.doc}, section "${top[0].c.section}".`],
+      limitations: ['Answer is the supporting passage quoted from the uploaded document; keyword retrieval, not legal or clinical interpretation.', 'Verify that the uploaded document is the authorised current version.'],
+      sources: [...new Set(top.map(x => x.c.doc))]
+    });
+  }
+
+  const FN = { calculate_hospital_kpi, get_bed_occupancy, get_ot_utilisation, get_claims_summary, get_pharmacy_stock, search_documents };
+
+  /* ---- Local intent router: question → function + args ---- */
+  const MONTHS = 'january february march april may june july august september october november december'.split(' ');
+  function parseDates(q) {
+    const out = {}; const s = q.toLowerCase();
+    let m = s.match(/(\d{4}-\d{2}-\d{2})/g); if (m) { if (m.length >= 2) { out.start_date = m[0]; out.end_date = m[1]; } else out.date = m[0]; }
+    m = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})/);
+    if (m) out.date = `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    if (!out.date && !out.start_date) { m = s.match(/\b(20\d{2})\b/); if (m) { out.start_date = m[1] + '-01-01'; out.end_date = m[1] + '-12-31'; } }
+    return out;
+  }
+  function deptFromQuery(q) {
+    const s = norm(q); const cands = new Map(deptMap());
+    ['appointment', 'admission', 'encounter', 'bed_master', 'roster', 'billing'].forEach(k => { const c = col(k, DEPT); if (c) store[k].rows.slice(0, 5000).forEach(r => cands.set(r[c], deptLabel(r[c]))); });
+    for (const [id, name] of cands) if (name && norm(name).length > 3 && s.includes(norm(name))) return id;
+    return null;
+  }
+  function route(q, F = {}) {
+    const s = q.toLowerCase(); const d = parseDates(q);
+    const base = { start_date: d.start_date || F.start || undefined, end_date: d.end_date || F.end || undefined };
+    const dep = deptFromQuery(q) || F.dept || undefined;
+    const K = (kpi_name, extra = {}) => ({ name: 'calculate_hospital_kpi', args: clean({ kpi_name, ...base, department_id: dep, doctor_id: F.doctor || undefined, ...extra }) });
+    const P = (metric, extra = {}) => ({ name: 'get_pharmacy_stock', args: clean({ metric, ...base, medicine_id: (q.match(/MED\d{3}/i) || [])[0], supplier_id: (q.match(/SUP\d{3}/i) || [])[0], snapshot_date: d.date, ...extra }) });
+    const W = (s.match(/(\d+)\s*days?/) || [])[1];
+    if (/\b(sop|policy|policies|document|according to|documented|procedure for|process for|formulary|nabh|guideline)/.test(s) && !/inventory record/.test(s)) return { name: 'search_documents', args: { query: q } };
+    if (/lead time/.test(s)) return P('supplier_lead_time');
+    if (/expir/.test(s)) return P('near_expiry', W ? { expiry_window_days: +W } : {});
+    if (/replenish|reorder|restock|below reorder/.test(s)) return P('replenishment', /per medicine|each medicine/.test(s) ? { view: 'latest_per_medicine' } : /latest|current/.test(s) ? { view: 'latest_snapshot_date' } : { view: 'all' });
+    if (/out of stock|out-of-stock|stockout/.test(s)) return P('out_of_stock');
+    if (/low stock|low-stock/.test(s)) return P('low_stock');
+    if (/pharmac|inventory|medicine|stock/.test(s)) return P('stock_summary');
+    if (/\bbeds?\b|ward|occupancy/.test(s)) return { name: 'get_bed_occupancy', args: clean({ reporting_date: d.date || F.reportDate, department_id: dep }) };
+    if (/\bots?\b|operating theat|theatre|surger|procedure|utili[sz]/.test(s)) { const r = { name: 'get_ot_utilisation', args: clean({ ...base }) }; return r; }
+    if (/claim|insur|denial|denied|payer|tat\b|turnaround.*claim/.test(s)) {
+      const metric = /provider|payer|insurer/.test(s) && /denial|denied/.test(s) ? 'provider_denials' : /tat|turnaround/.test(s) ? 'avg_tat' : /denied|denial/.test(s) && /how many|count|number/.test(s) ? 'denied_count' : 'summary';
+      return { name: 'get_claims_summary', args: clean({ metric, ...base }) };
+    }
+    if (/no.?show/.test(s)) return K('no_show_rate');
+    if (/cancel/.test(s)) return K('cancellation_rate');
+    if (/completion rate/.test(s)) return K('completion_rate');
+    if (/appointment/.test(s) && /department/.test(s)) return K('appointments_by_department');
+    if (/appointment/.test(s)) return K('appointment_count');
+    if (/\bed\b|emergency/.test(s)) return /wait/.test(s) ? K('ed_avg_wait') : /admi/.test(s) ? K('ed_admission_rate') : /turnaround|tat/.test(s) ? K('ed_avg_tat') : K('ed_visits');
+    if (/readmi/.test(s)) return K('readmission_30d_rate');
+    if (/length of stay|\blos\b|alos/.test(s)) return K('avg_length_of_stay');
+    if (/ipd|inpatient/.test(s) && /encounter/.test(s)) return K('ipd_encounters');
+    if (/encounter/.test(s)) return K('encounter_count');
+    if (/admission/.test(s)) return K('admission_count');
+    if (/gross/.test(s)) return K('gross_revenue');
+    if (/net revenue/.test(s)) return K('net_revenue');
+    if (/outstanding|balance due/.test(s)) return K('outstanding_amount');
+    if (/collected|collection/.test(s)) return K('amount_collected');
+    if (/average bill|bill value|avg bill/.test(s)) return K('avg_bill_value');
+    if (/overtime/.test(s)) return K('overtime_by_department');
+    if (/attendance/.test(s)) return K('attendance_rate');
+    if (/staff/.test(s)) return K('active_staff');
+    if (/patient/.test(s) && /city/.test(s)) return K('patients_by_city');
+    if (/patient/.test(s) && /gender|sex/.test(s)) return K('patients_by_gender');
+    if (/patient/.test(s)) return K('unique_patients');
+    if (/revenue/.test(s)) return K('gross_revenue');
+    return null;
+  }
+  const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+  function ask(q, F = {}) {
+    const r = route(q, F);
+    if (!r) return result({ query: q, metric: 'Unrecognised question', value: null, limitations: ['The local function router could not map this question to a supported function. Try naming the metric (e.g. "no-show rate", "low stock", "bed occupancy on 2025-06-30").'] });
+    return FN[r.name](r.args, q);
+  }
+
+  return { pharmacyBase, pharmacyView, deriveStatus, norm, parseCSV, toDate, iso, num, round, sum, mean, distinct, countBy, DS, store, cleaning, has, matchFile, col, idCol, dateCol, load, filtered, rangeOf, periodText, deptLabel, deptMap, KPI, FN, route, ask, docs, addDocument, DEPT, DOC, DAY, result };
+})();
+if (typeof module !== 'undefined') module.exports = MC;
+
+</script>
+<script>
+{
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = v => v == null || (typeof v === 'number' && isNaN(v)) ? '—' : typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : String(v);
+const fmtU = (v, u) => v == null ? '—' : u === 'percentage' ? fmtN(v) + '%' : u === 'INR' ? '₹' + fmtN(v) : fmtN(v);
+const short = (s, n = 26) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const DS = MC.DS;
+const F = { start: '', end: '', dept: '', doctor: '' };
+const P = { status: '', supplier: '', q: '', view: 'all', win: 90 };
+const UI = { bedDate: '', otHours: 8, otSun: true, tab: 'chat', mode: 'local' };
+const chat = [];
+let AI = null, DL = null;
+const charts = [], tables = {};
+
+function toast(msg, html) { const h = $('#toastHost'); h.innerHTML = `<div class="toast" role="status">${html || esc(msg)}</div>`; clearTimeout(toast.t); toast.t = setTimeout(() => h.innerHTML = '', 4200); }
+function modal(title, body) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">${esc(title)}</h2><button class="btn ghost sm" data-close>Close</button></div>${body}</div>`; m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) m.remove(); }); document.body.appendChild(m); return m; }
+const toCSV = (rows, cols) => [cols.join(','), ...rows.map(r => cols.map(c => { const v = r[c] ?? ''; return /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v; }).join(','))].join('\n');
+async function saveFile(name, text) {
+  if (DL) { try { await DL.save({ filename: name, data: text }); toast('Saved ' + name); return; } catch (e) { if (e && e.code === 'declined') { toast('Download cancelled'); return; } if (e && e.code === 'rate_limited') { toast('A save prompt is already open'); return; } } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { }
+  toast('', `Download started for ${esc(name)}. <button class="btn sm" style="margin-left:6px" id="cpyFallback">Copy instead</button>`);
+  const b = $('#cpyFallback'); if (b) b.onclick = () => copy(text);
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); } catch { modal('Copy', `<p class="note">Clipboard is blocked here. Select and copy:</p><textarea style="width:100%;height:300px">${esc(text)}</textarea>`); } }
+
+/* ================= charts (SVG at real pixel size) ================= */
+const PAL = { teal: 'var(--teal)', red: 'var(--red)', amber: 'var(--amber)', ok: 'var(--ok)', blue: 'var(--blue)', mute: 'var(--mute)' };
+function chartBox(id, cls = '') { return `<div class="fig ${cls}" id="${id}"><svg></svg></div>`; }
+function lineChart(id, labels, series, opt = {}) {
+  charts.push({ id, draw: (s, W, H) => {
+    if (W < 80 || H < 80) return;
+    const pl = 54, pr = 12, pt = 10, pb = 26; const all = series.flatMap(x => x.vals).filter(v => !isNaN(v));
+    const mx = Math.max(1, ...all) * 1.08, X = i => pl + (labels.length < 2 ? 0 : i * (W - pl - pr) / (labels.length - 1)), Y = v => pt + (H - pt - pb) * (1 - v / mx);
+    let g = ''; for (let i = 0; i <= 4; i++) { const v = mx * i / 4; g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fmtN(Math.round(v)))}</text>`; }
+    const step = Math.ceil(labels.length / Math.max(2, Math.floor((W - pl) / 64)));
+    labels.forEach((l, i) => { if (i % step === 0 && W > 360) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+    series.forEach(sr => { const d = sr.vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v || 0).toFixed(1)}`).join(''); g += `<path d="${d}" style="fill:none;stroke:${sr.color};stroke-width:2.2"/>`; sr.vals.forEach((v, i) => g += `<circle cx="${X(i)}" cy="${Y(v || 0)}" r="2.6" style="fill:${sr.color}"><title>${esc(labels[i])} · ${esc(sr.name)}: ${esc(fmtN(v))}</title></circle>`); });
+    s.innerHTML = g;
+  } });
+  return `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` + chartBox(id, opt.cls);
+}
+function stackChart(id, labels, series) {
+  charts.push({ id, draw: (s, W, H) => {
+    if (W < 80 || H < 80) return;
+    const pl = 48, pr = 8, pt = 8, pb = 26; const tot = labels.map((_, i) => series.reduce((a, x) => a + (x.vals[i] || 0), 0)); const mx = Math.max(1, ...tot) * 1.06;
+    const bw = (W - pl - pr) / labels.length, Y = v => pt + (H - pt - pb) * (1 - v / mx); let g = '';
+    for (let i = 0; i <= 4; i++) { const v = mx * i / 4; g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fmtN(Math.round(v)))}</text>`; }
+    const step = Math.ceil(labels.length / Math.max(2, Math.floor((W - pl) / 64)));
+    labels.forEach((l, i) => { let base = 0; series.forEach(sr => { const v = sr.vals[i] || 0; if (v) g += `<rect x="${pl + i * bw + bw * .12}" width="${Math.max(1, bw * .76)}" y="${Y(base + v)}" height="${Math.max(0, Y(base) - Y(base + v))}" style="fill:${sr.color}"><title>${esc(l)} · ${esc(sr.name)}: ${esc(fmtN(v))}</title></rect>`; base += v; }); if (i % step === 0 && W > 360) g += `<text x="${pl + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+    s.innerHTML = g;
+  } });
+  return `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` + chartBox(id);
+}
+function bars(items, opt = {}) {
+  if (!items.length) return '<p class="note">No records for the current filters.</p>';
+  const mx = Math.max(...items.map(i => +i.value || 0), 1);
+  return `<div class="rows">${items.map(i => `<div class="row" title="${esc(i.label)}${i.note ? ' — ' + esc(i.note) : ''}"><span class="lbl">${esc(i.label)}</span><span class="trk"><span style="width:${Math.max(.5, (+i.value || 0) / mx * 100)}%;background:${opt.color || 'var(--teal)'}"></span></span><span class="val">${esc(fmtU(i.value, opt.unit))}</span></div>`).join('')}</div>`;
+}
+const drawRO = new ResizeObserver(es => es.forEach(e => { const c = charts.find(x => x.id === e.target.id); if (c) { const s = e.target.querySelector('svg'); c.draw(s, e.target.clientWidth, e.target.clientHeight); } }));
+function mountCharts() { charts.forEach(c => { const el = document.getElementById(c.id); if (el) drawRO.observe(el); }); }
+
+/* ================= tables with paging + export ================= */
+function table(id, rows, cols, opt = {}) {
+  tables[id] = { rows, cols, page: 0, size: opt.size || 25, name: opt.name || id };
+  return `<div id="${id}" class="tblwrap">${tableInner(id)}</div>`;
+}
+function tableInner(id) {
+  const t = tables[id]; const n = t.rows.length, pages = Math.max(1, Math.ceil(n / t.size)); t.page = Math.min(t.page, pages - 1);
+  const slice = t.rows.slice(t.page * t.size, (t.page + 1) * t.size);
+  return `<div class="scroll tbl"><table><thead><tr>${t.cols.map(c => `<th class="${c.r ? 'r' : ''}">${esc(c.label || c.k)}</th>`).join('')}</tr></thead><tbody>${slice.map(r => `<tr>${t.cols.map(c => `<td class="${c.r ? 'r' : ''}">${c.html ? c.html(r) : esc(c.f ? c.f(r) : r[c.k])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${t.cols.length}">No records for the current filters.</td></tr>`}</tbody></table></div>
+  <div class="pager"><span>${fmtN(n)} rows · page ${t.page + 1} of ${pages}</span><span style="display:flex;gap:6px"><button class="btn ghost sm" data-tp="${id}" data-d="-1" ${t.page ? '' : 'disabled'}>Previous</button><button class="btn ghost sm" data-tp="${id}" data-d="1" ${t.page < pages - 1 ? '' : 'disabled'}>Next</button><button class="btn sm" data-tx="${id}">Export CSV (${fmtN(n)} rows)</button></span></div>`;
+}
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-tp]'); if (p) { const t = tables[p.dataset.tp]; t.page += +p.dataset.d; document.getElementById(p.dataset.tp).innerHTML = tableInner(p.dataset.tp); return; }
+  const x = e.target.closest('[data-tx]'); if (x) { const t = tables[x.dataset.tx]; const ks = t.cols.map(c => c.k); const rows = t.rows.map(r => Object.fromEntries(t.cols.map(c => [c.k, c.f ? c.f(r) : r[c.k]]))); const tag = [F.start, F.end, F.dept, F.doctor].filter(Boolean).join('_'); saveFile(`${t.name}${tag ? '_' + tag : ''}.csv`.replace(/[^\w.\-]/g, '_'), toCSV(rows, ks)); }
+});
+const PII = ['Patient_Name', 'Date_of_Birth', 'Pincode'];
+const rawCols = k => MC.store[k].cols.filter(c => k !== 'patient' || !PII.includes(c)).map(c => ({ k: c, r: false }));
+
+/* ================= navigation ================= */
+const NAV = [
+  ['overview', 'Executive Overview', ['patient', 'appointment', 'admission', 'billing', 'pharmacy']],
+  ['patients', 'Patient Analytics', ['patient']], ['appointments', 'Appointment Analytics', ['appointment']],
+  ['clinical', 'Clinical Operations', ['encounter', 'admission']], ['beds', 'Bed Management', ['bed_master', 'bed_occ']],
+  ['emergency', 'Emergency Department', ['ed']], ['ot', 'OT Performance', ['ot_tx', 'ot_master']],
+  ['revenue', 'Revenue and Billing', ['billing']], ['claims', 'Insurance Claims', ['claims']],
+  ['pharmacy', 'Pharmacy Inventory', ['pharmacy']], ['workforce', 'Workforce Analytics', ['staff', 'roster']],
+  ['assistant', 'AI Management Assistant', []]
+];
+function navState(ds) { if (!ds.length) return ''; const n = ds.filter(MC.has).length; return n === ds.length ? 'live' : n ? 'part' : ''; }
+function renderNav() {
+  const cur = location.hash.slice(1) || 'overview';
+  $('#nav').innerHTML = NAV.map(([id, l, ds], i) => `<a href="#${id}" class="${cur === id ? 'on' : ''}">${esc(l)}${ds.length ? `<i class="${navState(ds)}" title="${navState(ds) === 'live' ? 'Data connected' : navState(ds) === 'part' ? 'Partly connected' : 'Data not connected'}"></i>` : ''}</a>`).join('');
+  const n = Object.keys(DS).filter(MC.has).length;
+  if (innerWidth < 860) { const on = $('#nav a.on'); if (on) $('#nav').scrollLeft = on.offsetLeft - 16; }
+  $('#cov').innerHTML = `${n} of 18 MetroCare datasets loaded<div class="bar"><span style="width:${n / 18 * 100}%"></span></div>`;
+}
+
+/* ================= filters ================= */
+function fillFilters() {
+  const dm = MC.deptMap(); const depts = new Map(dm);
+  ['appointment', 'admission', 'encounter', 'billing', 'roster', 'bed_master', 'doctor'].forEach(k => { const c = MC.col(k, MC.DEPT); if (c) MC.store[k].rows.forEach(r => { if (r[c] && !depts.has(r[c])) depts.set(r[c], MC.deptLabel(r[c])); }); });
+  const ds = $('#fDept'); ds.innerHTML = '<option value="">All departments</option>' + [...depts].sort((a, b) => String(a[1]).localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join(''); ds.value = F.dept; ds.disabled = !depts.size;
+  const docs = new Map();
+  if (MC.has('doctor')) { const n = MC.col('doctor', 'Doctor_Name', 'Name'), dc = MC.col('doctor', MC.DEPT); MC.store.doctor.rows.forEach(r => { if (!F.dept || !dc || r[dc] === F.dept) docs.set(r.Doctor_ID, n ? r[n] : r.Doctor_ID); }); }
+  else if (MC.has('appointment')) { const c = MC.col('appointment', MC.DOC), dc = MC.col('appointment', MC.DEPT); if (c) MC.store.appointment.rows.forEach(r => { if (!F.dept || !dc || r[dc] === F.dept) docs.set(r[c], r[c]); }); }
+  const dd = $('#fDoc'); dd.innerHTML = '<option value="">All doctors</option>' + [...docs].sort((a, b) => String(a[1]).localeCompare(b[1])).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}${n !== id ? ' (' + esc(id) + ')' : ''}</option>`).join(''); if (!docs.has(F.doctor)) F.doctor = ''; dd.value = F.doctor; dd.disabled = !docs.size;
+  $('#fNote').textContent = !depts.size ? 'Department and doctor lists fill in when Department/Doctor Master or appointment data is connected.' : '';
+}
+$('#fStart').onchange = e => { F.start = e.target.value; render(); };
+$('#fEnd').onchange = e => { F.end = e.target.value; render(); };
+$('#fDept').onchange = e => { F.dept = e.target.value; fillFilters(); render(); };
+$('#fDoc').onchange = e => { F.doctor = e.target.value; render(); };
+$('#fReset').onclick = () => { Object.assign(F, { start: '', end: '', dept: '', doctor: '' }); $('#fStart').value = $('#fEnd').value = ''; fillFilters(); render(); };
+const KF = () => ({ start_date: F.start || undefined, end_date: F.end || undefined, department_id: F.dept || undefined, doctor_id: F.doctor || undefined });
+
+/* ================= shared blocks ================= */
+function unavailable(keys, why = '') {
+  const miss = keys.filter(k => !MC.has(k)); if (!miss.length) return '';
+  return `<div class="empty sec"><span class="tag off">Unavailable</span><h2 style="margin-top:8px">Data source not connected</h2><p class="note" style="margin-top:0">${esc(why || 'This section calculates only from the supplied MetroCare CSVs. No figures are shown until these files are loaded:')}</p><ul>${miss.map(k => `<li><b>${esc(DS[k].file)}</b> <span class="note">· expected ${fmtN(DS[k].rows)} rows × ${DS[k].ncol} columns · key ${esc(DS[k].id[0])}</span></li>`).join('')}</ul><a class="btn" href="#data-sources" style="text-decoration:none;display:inline-block">Connect files</a></div>`;
+}
+function kpiCard(label, r, opt = {}) {
+  if (r.value == null) return `<div class="card kpi na"><div class="l">${esc(label)}</div><div class="v">Unavailable</div><div class="n">${esc(r.limitations[0] ? short(r.limitations[0].replace(/, so this value.*$/, ''), 70) : 'Not calculable')}</div></div>`;
+  const big = r.unit === 'INR' && typeof r.value === 'number' && Math.abs(r.value) >= 1e5;
+  const shown = big ? (Math.abs(r.value) >= 1e7 ? '₹' + (r.value / 1e7).toFixed(2) + ' Cr' : '₹' + (r.value / 1e5).toFixed(2) + ' L') : r.unit === 'INR' && typeof r.value === 'number' ? '₹' + Math.round(r.value).toLocaleString('en-IN') : fmtU(r.value, r.unit);
+  return `<div class="card kpi ${opt.cls || ''}"><div class="l">${esc(label)}</div><div class="v" title="${esc(fmtU(r.value, r.unit))}">${esc(shown)}</div><div class="n">${esc(opt.note || (r.unit === 'INR' && typeof r.value === 'number' ? fmtU(r.value, r.unit) + ' · ' : '') + r.source_datasets.join(', '))}</div></div>`;
+}
+const kpi = (name, label, opt) => kpiCard(label, MC.FN.calculate_hospital_kpi({ kpi_name: name, ...KF() }), opt);
+const filterNote = k => { const f = MC.filtered(k, F); return f && f.skipped.length ? `<div class="note">Filter not applicable to ${esc(DS[k].file)} (no matching column): ${esc(f.skipped.join(', '))}.</div>` : ''; };
+function monthly(k, rows, dc) {
+  dc = dc || MC.dateCol(k); if (!dc) return null; const m = new Map();
+  rows.forEach(r => { const d = r._snap !== undefined && dc === 'Snapshot_Date' ? r._snap : MC.toDate(r[dc]); if (!isNaN(d)) { const key = MC.iso(d).slice(0, 7); m.set(key, (m.get(key) || 0) + 1); } });
+  const keys = [...m.keys()].sort(); return { labels: keys, vals: keys.map(x => m.get(x)) };
+}
+function catBars(k, rows, cands, opt = {}) {
+  const c = MC.col(k, cands); if (!c) return `<p class="note">Column not found (looked for ${esc(cands.join(', '))}).</p>`;
+  const id = MC.idCol(k); const m = new Map(); rows.forEach(r => { const kk = (opt.lab || (x => x))(r[c] || '(blank)'); if (!m.has(kk)) m.set(kk, new Set()); m.get(kk).add(r[id]); });
+  return bars([...m].map(([l, s]) => ({ label: l, value: s.size })).sort((a, b) => b.value - a.value).slice(0, opt.top || 12)) + `<p class="note">Distinct ${esc(id)} by ${esc(c)}.</p>`;
+}
+const trendCard = (k, title, rows) => { const t = monthly(k, rows); return t && t.labels.length ? `<div class="card"><h2>${esc(title)}</h2>${lineChart('tr_' + k, t.labels, [{ name: 'Records per month', color: PAL.teal, vals: t.vals }])}</div>` : ''; };
+const head = (t, s, tag) => `<h1>${esc(t)}</h1><p class="sub">${tag || ''} ${esc(s)}</p>`;
+const liveTag = ks => ks.every(MC.has) ? '<span class="tag live">Calculated from supplied CSV</span>' : ks.some(MC.has) ? '<span class="tag est">Partly connected</span>' : '<span class="tag off">Not connected</span>';
+const histWarn = '<div class="warnbox">Historical data. Results describe the selected reporting period or date, not live hospital status.</div>';
+
+/* ================= sections ================= */
+const S = {};
+S.overview = () => {
+  const ph = MC.has('pharmacy') ? MC.FN.get_pharmacy_stock({ metric: 'stock_summary', start_date: F.start || undefined, end_date: F.end || undefined }) : null;
+  const low = MC.FN.get_pharmacy_stock({ metric: 'low_stock', start_date: F.start || undefined, end_date: F.end || undefined });
+  const oos = MC.FN.get_pharmacy_stock({ metric: 'out_of_stock', start_date: F.start || undefined, end_date: F.end || undefined });
+  const rep = MC.FN.get_pharmacy_stock({ metric: 'replenishment', view: 'latest_snapshot_date', start_date: F.start || undefined, end_date: F.end || undefined });
+  const ne = MC.FN.get_pharmacy_stock({ metric: 'near_expiry', expiry_window_days: 30, start_date: F.start || undefined, end_date: F.end || undefined });
+  const n = Object.keys(DS).filter(MC.has).length;
+  let h = head('Executive overview', `Reporting period: ${F.start || 'start of data'} to ${F.end || 'end of data'}. ${n} of 18 MetroCare datasets loaded. All figures are calculated from the bundled CSVs.`, liveTag(['patient', 'appointment', 'admission', 'billing', 'pharmacy']));
+  h += histWarn + `<div class="grid k4">${kpi('unique_patients', 'Unique patients')}${kpi('appointment_count', 'Appointments')}${kpi('admission_count', 'Admissions')}${kpi('gross_revenue', 'Gross revenue')}${kpi('outstanding_amount', 'Outstanding amount')}
+  ${kpiCard('Inventory records', ph || low, { note: 'Pharmacy snapshots in period' })}${kpiCard('Low-stock records', low, { cls: 'warn', note: `+${low.breakdown[1]?.value ?? 0} blank-status records meet the rule` })}${kpiCard('Out-of-stock records', oos, { cls: 'alert', note: `+${oos.breakdown[1]?.value ?? 0} derived from blank status` })}</div>`;
+  if (MC.has('pharmacy')) {
+    const rows = MC.filtered('pharmacy', F).rows; const t = monthly('pharmacy', rows); const st = ['Adequate', 'Low Stock', 'Out of Stock'];
+    const ser = st.map((s, i) => ({ name: s, color: [PAL.teal, PAL.amber, PAL.red][i], vals: t.labels.map(l => rows.filter(r => r.Stock_Status === s && MC.iso(r._snap).startsWith(l)).length) }));
+    ser.push({ name: 'Blank status', color: PAL.mute, vals: t.labels.map(l => rows.filter(r => !r.Stock_Status && MC.iso(r._snap).startsWith(l)).length) });
+    h += `<div class="grid g2 sec"><div class="card"><h2>Pharmacy snapshot records by stock status, per month</h2>${stackChart('ov_ph', t.labels, ser)}<p class="note">Source: MetroCare_Pharmacy_Inventory.csv, grouped by Snapshot_Date.</p></div>
+    <div class="card"><h2>Needs review</h2><div class="rows" style="gap:12px">
+      <div><b>${esc(fmtN(rep.value))}</b> records at or below reorder level on the latest snapshot (${esc(rep.reporting_period.replace('Snapshot_Date ', ''))}) <a href="#pharmacy">Open pharmacy</a></div>
+      <div><b>${esc(fmtN(ne.value))}</b> records were within 30 days of expiry on their snapshot date (${esc(fmtN(ne.breakdown[0]?.value))} medicines)</div>
+      <div><b>${esc(fmtN(oos.value))}</b> out-of-stock snapshot records across ${esc(fmtN(oos.breakdown[2]?.value))} medicines</div>
+      <div><a class="btn sm" href="#assistant" data-wf="brief" style="text-decoration:none">Prepare leadership briefing</a></div></div></div></div>`;
+  }
+  if (MC.has('appointment')) h += `<div class="grid g2 sec">${trendCard('appointment', 'Appointments per month', MC.filtered('appointment', F).rows)}<div class="card"><h2>Appointments by department</h2>${catBars('appointment', MC.filtered('appointment', F).rows, MC.DEPT, { lab: MC.deptLabel })}</div></div>`;
+  h += `<div class="card sec"><h2>Source coverage</h2>${bars(['Master', 'Operational', 'Financial', 'Pharmacy'].map(g => { const ks = Object.keys(DS).filter(k => DS[k].group === g); return { label: `${g} (${ks.filter(MC.has).length}/${ks.length} files)`, value: ks.filter(MC.has).length / ks.length * 100 }; }), { unit: 'percentage' })}</div>`;
+  return h;
+};
+S.patients = () => {
+  let h = head('Patient analytics', 'Demographics, category, city and registration trends. Headcount uses distinct Patient_ID.', liveTag(['patient']));
+  h += `<div class="grid k4">${kpi('unique_patients', 'Unique patients')}${kpi('patients_by_gender', 'Largest gender group')}${kpi('patients_by_city', 'Top city')}</div>`;
+  if (!MC.has('patient')) return h + unavailable(['patient']);
+  const rows = MC.filtered('patient', F).rows;
+  h += filterNote('patient') + `<div class="grid g2 sec">${trendCard('patient', 'Registrations per month', rows)}<div class="card"><h2>Gender</h2>${catBars('patient', rows, ['Gender', 'Sex'])}</div><div class="card"><h2>City</h2>${catBars('patient', rows, ['City', 'City_Name', 'Location'])}</div><div class="card"><h2>Patient category</h2>${catBars('patient', rows, ['Patient_Category', 'Category', 'Patient_Type', 'Payer_Category'])}</div></div>`;
+  return h + `<div class="card sec"><h2>Patient records (name, date of birth and pincode hidden)</h2>${table('t_pat', rows, rawCols('patient'), { name: 'patients_filtered' })}</div>`;
+};
+S.appointments = () => {
+  let h = head('Appointment analytics', 'Volume uses Appointment_ID. No-show rate = No-Show ÷ (Completed + No-Show); cancelled appointments are excluded from that denominator.', liveTag(['appointment']));
+  h += `<div class="grid k4">${kpi('appointment_count', 'Appointments')}${kpi('no_show_rate', 'No-show rate')}${kpi('cancellation_rate', 'Cancellation rate')}${kpi('completion_rate', 'Completion rate')}</div>`;
+  if (!MC.has('appointment')) return h + unavailable(['appointment']);
+  const rows = MC.filtered('appointment', F).rows;
+  h += filterNote('appointment') + `<div class="grid g2 sec">${trendCard('appointment', 'Appointments per month', rows)}<div class="card"><h2>Status</h2>${catBars('appointment', rows, ['Appointment_Status', 'Status'])}</div><div class="card"><h2>By department</h2>${catBars('appointment', rows, MC.DEPT, { lab: MC.deptLabel })}</div><div class="card"><h2>By doctor (top 12)</h2>${catBars('appointment', rows, MC.DOC)}</div></div>`;
+  return h + `<div class="card sec"><h2>Filtered appointments</h2>${table('t_app', rows, rawCols('appointment'), { name: 'appointments_filtered' })}</div>`;
+};
+S.clinical = () => {
+  let h = head('Clinical operations', 'Encounters, admissions, length of stay and 30-day readmission (complete 30-day observation window only).', liveTag(['encounter', 'admission']));
+  h += `<div class="grid k4">${kpi('encounter_count', 'Encounters')}${kpi('ipd_encounters', 'IPD encounters')}${kpi('admission_count', 'Admissions')}${kpi('avg_length_of_stay', 'Average length of stay')}${kpi('readmission_30d_rate', '30-day readmission rate')}</div>`;
+  h += unavailable(['encounter', 'admission']);
+  if (MC.has('encounter')) { const r = MC.filtered('encounter', F).rows; h += `<div class="grid g2 sec">${trendCard('encounter', 'Encounters per month', r)}<div class="card"><h2>Encounter type</h2>${catBars('encounter', r, ['Encounter_Type', 'Visit_Type', 'Patient_Type'])}</div></div>`; }
+  if (MC.has('admission')) { const r = MC.filtered('admission', F).rows; h += `<div class="grid g2 sec">${trendCard('admission', 'Admissions per month', r)}<div class="card"><h2>Admissions by department</h2>${catBars('admission', r, MC.DEPT, { lab: MC.deptLabel })}</div></div><div class="card sec"><h2>Filtered admissions</h2>${table('t_adm', r, rawCols('admission'), { name: 'admissions_filtered' })}</div>`; }
+  return h;
+};
+S.beds = () => {
+  const r = MC.FN.get_bed_occupancy({ reporting_date: UI.bedDate || undefined, department_id: F.dept || undefined });
+  let h = head('Bed management', 'Point-in-time occupancy from Occupancy_Start/Occupancy_End intervals; the denominator is eligible active beds.', liveTag(['bed_master', 'bed_occ']));
+  h += histWarn + `<div class="toolbar"><label>Reporting date<input type="date" id="bedDate" value="${esc(UI.bedDate)}"></label><span class="note">${esc(r.reporting_period)}</span></div>`;
+  const b = k => r.breakdown.find(x => x.label.startsWith(k));
+  h += `<div class="grid k4">${kpiCard('Occupancy rate', r)}${kpiCard('Eligible active beds', { ...r, value: b('Eligible')?.value ?? null, unit: 'beds' })}${kpiCard('Occupied beds', { ...r, value: b('Occupied')?.value ?? null, unit: 'beds' })}${kpiCard('Available beds', { ...r, value: b('Available')?.value ?? null, unit: 'beds' })}</div>`;
+  if (r.value == null) return h + unavailable(['bed_master', 'bed_occ']);
+  const wards = r.breakdown.slice(3);
+  return h + `<div class="grid g2 sec"><div class="card"><h2>Ward occupancy on ${esc(r.reporting_period.replace(/^Point in time: /, ''))}</h2>${bars(wards, { unit: 'percentage' })}</div><div class="card"><h2>Calculation</h2><ul>${r.limitations.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${table('t_ward', wards, [{ k: 'label', label: 'Ward' }, { k: 'value', label: 'Occupancy %', r: 1 }, { k: 'note', label: 'Numerator / denominator' }], { name: 'ward_occupancy' })}</div></div>`;
+};
+S.emergency = () => {
+  let h = head('Emergency department', 'Visits, waiting time, turnaround time and admission conversion.', liveTag(['ed']));
+  h += `<div class="grid k4">${kpi('ed_visits', 'ED visits')}${kpi('ed_avg_wait', 'Average waiting time')}${kpi('ed_avg_tat', 'Average turnaround time')}${kpi('ed_admission_rate', 'Visits resulting in admission')}</div>`;
+  if (!MC.has('ed')) return h + unavailable(['ed']);
+  const rows = MC.filtered('ed', F).rows;
+  return h + filterNote('ed') + `<div class="grid g2 sec">${trendCard('ed', 'ED visits per month', rows)}<div class="card"><h2>Disposition</h2>${catBars('ed', rows, ['Disposition', 'ED_Disposition', 'Outcome'])}</div><div class="card"><h2>Triage level</h2>${catBars('ed', rows, ['Triage_Level', 'Triage_Category', 'Acuity', 'Priority'])}</div></div><div class="card sec"><h2>Filtered ED visits</h2>${table('t_ed', rows, rawCols('ed'), { name: 'ed_filtered' })}</div>`;
+};
+S.ot = () => {
+  const r = MC.FN.get_ot_utilisation({ start_date: F.start || undefined, end_date: F.end || undefined, hours_per_day: UI.otHours, exclude_sundays: UI.otSun });
+  let h = head('OT performance', 'Procedure volume, duration, delays and estimated utilisation. Utilisation is labelled estimated because no operating calendar is supplied.', liveTag(['ot_tx', 'ot_master']));
+  h += `<div class="toolbar">${(() => { const hc = MC.has('ot_master') && MC.col('ot_master', 'Daily_Capacity_Hours'); const hv = hc ? [...new Set(MC.store.ot_master.rows.map(r => r[hc]))].join('/') : ''; return hc ? `<label>Hours per OT per day<input type="text" value="${esc(hv)} h (OT Master)" disabled style="width:160px"></label>` : `<label>Operating hours per OT per day<input type="number" min="1" max="24" id="otHours" value="${UI.otHours}" style="width:120px"></label>`; })()}<label>Operating days<select id="otSun"><option value="1" ${UI.otSun ? 'selected' : ''}>Monday–Saturday</option><option value="0" ${UI.otSun ? '' : 'selected'}>All calendar days</option></select></label><span class="tag est">Estimated</span></div>`;
+  const best = [...r.breakdown].sort((a, b) => (b.completed || 0) - (a.completed || 0))[0];
+  h += `<div class="grid k4">${kpiCard('Estimated utilisation (all OTs)', r, { cls: '' })}${kpiCard('Most completed procedures', { ...r, value: best ? best.label : null, unit: '' }, { note: best ? best.completed + ' completed' : '' })}</div>`;
+  if (r.value == null && !MC.has('ot_tx')) return h + unavailable(['ot_tx', 'ot_master']);
+  h += unavailable(['ot_master'], 'OT Master is optional here; without it the hours-per-day assumption above is used for every theatre.');
+  const rows = MC.filtered('ot_tx', F).rows;
+  return h + `<div class="grid g2 sec"><div class="card"><h2>Estimated utilisation by OT</h2>${bars(r.breakdown.filter(x => x.value != null), { unit: 'percentage' })}<ul class="note">${r.limitations.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>${trendCard('ot_tx', 'Procedures per month', rows)}<div class="card"><h2>Status</h2>${catBars('ot_tx', rows, ['Procedure_Status', 'Surgery_Status', 'Status'])}</div></div><div class="card sec"><h2>Per-OT detail</h2>${table('t_ot', r.breakdown, [{ k: 'label', label: 'OT' }, { k: 'value', label: 'Est. utilisation %', r: 1 }, { k: 'note', label: 'Volume, duration, delay, capacity' }], { name: 'ot_utilisation' })}</div><div class="card sec"><h2>Filtered OT transactions</h2>${table('t_otx', rows, rawCols('ot_tx'), { name: 'ot_transactions_filtered' })}</div>`;
+};
+S.revenue = () => {
+  let h = head('Revenue and billing', 'Gross and net revenue, amount collected, outstanding balance and average bill value.', liveTag(['billing']));
+  h += `<div class="grid k4">${kpi('gross_revenue', 'Gross revenue')}${kpi('net_revenue', 'Net revenue')}${kpi('amount_collected', 'Amount collected')}${kpi('outstanding_amount', 'Outstanding amount')}${kpi('avg_bill_value', 'Average bill value')}</div>`;
+  if (!MC.has('billing')) return h + unavailable(['billing']);
+  const rows = MC.filtered('billing', F).rows; const dc = MC.dateCol('billing'); const g = MC.col('billing', 'Gross_Amount', 'Total_Amount', 'Bill_Amount'), n = MC.col('billing', 'Net_Amount');
+  let chart = '';
+  if (dc && g) { const m = new Map(); rows.forEach(r => { const k = MC.iso(MC.toDate(r[dc])).slice(0, 7); if (!k) return; const o = m.get(k) || [0, 0]; o[0] += MC.num(r[g]) || 0; o[1] += n ? MC.num(r[n]) || 0 : 0; m.set(k, o); }); const ks = [...m.keys()].sort(); chart = `<div class="card"><h2>Monthly revenue</h2>${lineChart('rev_m', ks, [{ name: 'Gross', color: PAL.teal, vals: ks.map(k => m.get(k)[0]) }].concat(n ? [{ name: 'Net', color: PAL.blue, vals: ks.map(k => m.get(k)[1]) }] : []))}</div>`; }
+  return h + filterNote('billing') + `<div class="grid g2 sec">${chart}<div class="card"><h2>Bills by department</h2>${catBars('billing', rows, MC.DEPT, { lab: MC.deptLabel })}<p class="note">Department joined from Encounter Master on Encounter_ID (billing has no department column).</p></div><div class="card"><h2>Payment mode / payer</h2>${catBars('billing', rows, ['Payment_Mode', 'Payer_Type', 'Payment_Method', 'Payment_Status'])}</div></div><div class="card sec"><h2>Filtered bills</h2>${table('t_bill', rows, rawCols('billing'), { name: 'billing_filtered' })}</div>`;
+};
+S.claims = () => {
+  const a = { start_date: F.start || undefined, end_date: F.end || undefined };
+  const s = MC.FN.get_claims_summary(a), d = MC.FN.get_claims_summary({ ...a, metric: 'denied_count' }), p = MC.FN.get_claims_summary({ ...a, metric: 'provider_denials' }), t = MC.FN.get_claims_summary({ ...a, metric: 'avg_tat' });
+  let h = head('Insurance claims', 'Claims by status, denial reasons and resolved-claim TAT. Pending claims are never treated as resolved.', liveTag(['claims']));
+  h += `<div class="grid k4">${kpiCard('Claims', s)}${kpiCard('Denied claims', d, { cls: 'alert' })}${kpiCard('Provider with most denials', p)}${kpiCard('Average TAT (resolved only)', t)}</div>`;
+  if (!MC.has('claims')) return h + unavailable(['claims']);
+  const rows = MC.filtered('claims', F).rows;
+  return h + `<div class="grid g2 sec"><div class="card"><h2>Status</h2>${bars(s.breakdown.filter(x => x.label.startsWith('Status: ')).map(x => ({ ...x, label: x.label.slice(8) })))}</div><div class="card"><h2>Denials by provider</h2>${bars(p.breakdown, { color: PAL.red })}</div><div class="card"><h2>Denial reasons (as recorded)</h2>${bars(d.breakdown, { color: PAL.amber })}</div>${trendCard('claims', 'Claims submitted per month', rows)}</div><div class="card sec"><h2>Filtered claims</h2>${table('t_clm', rows, rawCols('claims'), { name: 'claims_filtered' })}</div>`;
+};
+S.workforce = () => {
+  let h = head('Workforce analytics', 'Headcount uses distinct Staff_ID; attendance and overtime come from roster records.', liveTag(['staff', 'roster']));
+  const o = MC.FN.calculate_hospital_kpi({ kpi_name: 'overtime_by_department', ...KF() });
+  h += `<div class="grid k4">${kpi('active_staff', 'Active staff')}${kpi('attendance_rate', 'Attendance rate')}${kpiCard('Department with most overtime', o)}</div>`;
+  h += unavailable(['staff', 'roster']);
+  if (MC.has('staff')) { const r = MC.store.staff.rows; h += `<div class="grid g2 sec"><div class="card"><h2>Staff by department</h2>${catBars('staff', r, MC.DEPT, { lab: MC.deptLabel })}</div><div class="card"><h2>Staff by role</h2>${catBars('staff', r, ['Role', 'Designation', 'Staff_Type', 'Job_Title'])}</div></div>`; }
+  if (MC.has('roster')) { const r = MC.filtered('roster', F).rows; h += `<div class="grid g2 sec"><div class="card"><h2>Overtime hours by department</h2>${bars(o.breakdown, { unit: '' })}</div><div class="card"><h2>Attendance status</h2>${catBars('roster', r, ['Attendance_Status', 'Attendance', 'Status'])}</div></div><div class="card sec"><h2>Filtered roster</h2>${table('t_ros', r, rawCols('roster'), { name: 'roster_filtered' })}</div>`; }
+  return h;
+};
+
+/* ---------- Pharmacy (live) ---------- */
+S.pharmacy = () => {
+  let h = head('Pharmacy inventory', 'Stock, low-stock, out-of-stock, near-expiry and reorder suggestions. Every figure is relative to each record\'s Snapshot_Date; this is not live stock.', liveTag(['pharmacy']));
+  if (!MC.has('pharmacy')) return h + unavailable(['pharmacy']);
+  const base = MC.pharmacyBase({ start_date: F.start || undefined, end_date: F.end || undefined, medicine_name: P.q || undefined, supplier_id: P.supplier || undefined });
+  let rows = MC.pharmacyView(base, P.view);
+  if (P.status) rows = rows.filter(r => P.status === '(blank)' ? !r.Stock_Status : r.Stock_Status === P.status);
+  const sups = [...new Set(MC.store.pharmacy.rows.map(r => r.Supplier_ID))].sort();
+  h += `<div class="toolbar">
+    <label>View<select id="pView"><option value="all">All snapshot records in period</option><option value="latest_per_medicine">Latest record per medicine</option><option value="latest_snapshot_date">Latest snapshot date only</option></select></label>
+    <label>Stock status<select id="pStatus"><option value="">All</option><option>Adequate</option><option>Low Stock</option><option>Out of Stock</option><option value="(blank)">Blank (derived)</option></select></label>
+    <label>Supplier<select id="pSup"><option value="">All suppliers</option>${sups.map(s => `<option>${esc(s)}</option>`).join('')}</select></label>
+    <label>Medicine or batch<input id="pQ" placeholder="e.g. MED046" value="${esc(P.q)}" style="width:150px"></label>
+    <label>Near-expiry window (days)<input type="number" id="pWin" min="1" max="730" value="${P.win}" style="width:110px"></label></div>`;
+  if (F.dept || F.doctor) h += '<div class="warnbox">Department and doctor filters do not apply to the pharmacy inventory file (it has no department or doctor columns). Only the date filter (on Snapshot_Date) is applied.</div>';
+  const ids = new Set(rows.map(r => r.Inventory_Record_ID)).size, meds = new Set(rows.map(r => r.Medicine_ID)).size;
+  const low = rows.filter(r => r.Stock_Status === 'Low Stock'), lowD = rows.filter(r => r._derived && r._status === 'Low Stock');
+  const out = rows.filter(r => r.Stock_Status === 'Out of Stock'), outD = rows.filter(r => r._derived && r._status === 'Out of Stock');
+  const ne = rows.filter(r => r._days >= 0 && r._days <= P.win).sort((a, b) => a._days - b._days);
+  const rp = rows.filter(r => r._cur <= r._rl).sort((a, b) => a._cur - b._cur || a._snap - b._snap);
+  const viewTxt = { all: 'all snapshot records', latest_per_medicine: 'latest record per medicine', latest_snapshot_date: 'latest snapshot date (' + (rows[0] ? rows[0].Snapshot_Date : '—') + ')' }[P.view];
+  const C = (l, v, n, c) => kpiCard(l, { value: v, unit: '', limitations: [], source_datasets: [] }, { note: n, cls: c });
+  h += `<div class="grid k4">${C('Inventory records', ids, viewTxt)}${C('Medicines', meds, `${new Set(rows.map(r => r.Supplier_ID)).size} suppliers`)}${C('Low-stock records', low.length, `+${lowD.length} blank-status records meet the rule`, 'warn')}${C('Out-of-stock records', out.length, `+${outD.length} derived from blank status`, 'alert')}
+  ${C(`Within ${P.win} days of expiry`, ne.length, `${new Set(ne.map(r => r.Medicine_ID)).size} medicines, measured at snapshot`, 'warn')}${C('At or below reorder level', rp.length, `${MC.sum(rp.map(r => r._rq)).toLocaleString('en-IN')} units suggested`)}${C('Average supplier lead time', MC.round(MC.mean(rows.map(r => r._lead)), 1), 'days, across records')}</div>`;
+  const t = monthly('pharmacy', rows);
+  if (P.view === 'all' && t.labels.length > 1) {
+    const st = [['Adequate', PAL.teal], ['Low Stock', PAL.amber], ['Out of Stock', PAL.red]];
+    const byM = new Map(); rows.forEach(r => { const k = MC.iso(r._snap).slice(0, 7); const o = byM.get(k) || { Adequate: 0, 'Low Stock': 0, 'Out of Stock': 0, blank: 0, rec: 0, dis: 0 }; o[r.Stock_Status || 'blank']++; o.rec += +r.Quantity_Received || 0; o.dis += +r.Quantity_Dispensed || 0; byM.set(k, o); });
+    h += `<div class="grid g2 sec"><div class="card"><h2>Records by stock status per snapshot month</h2>${stackChart('ph_st', t.labels, st.map(([s, c]) => ({ name: s, color: c, vals: t.labels.map(l => byM.get(l)[s]) })).concat([{ name: 'Blank status', color: PAL.mute, vals: t.labels.map(l => byM.get(l).blank) }]))}</div>
+    <div class="card"><h2>Units received vs dispensed per month</h2>${lineChart('ph_rd', t.labels, [{ name: 'Quantity_Received', color: PAL.teal, vals: t.labels.map(l => byM.get(l).rec) }, { name: 'Quantity_Dispensed', color: PAL.red, vals: t.labels.map(l => byM.get(l).dis) }])}<p class="note">Summed across snapshot records in each month.</p></div></div>`;
+  }
+  const lbl = r => r.Medicine_ID + (r._med ? ' – ' + r._med : '');
+  const hot = MC.countBy(rows.filter(r => r._status === 'Low Stock' || r._status === 'Out of Stock'), lbl).slice(0, 10).map(([l, v]) => ({ label: l, value: v }));
+  const buckets = [[0, 30], [31, 60], [61, 90], [91, 180], [181, 365], [366, 99999]].map(([a, b]) => ({ label: b > 9999 ? 'More than 365 days' : `${a}–${b} days`, value: rows.filter(r => r._days >= a && r._days <= b).length }));
+  const lead = [...new Map(rows.map(r => [r.Supplier_ID, r._lead]))].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 12).map(([l, v]) => ({ label: l + (rows.find(x => x.Supplier_ID === l)._sup ? ' – ' + rows.find(x => x.Supplier_ID === l)._sup : ''), value: v }));
+  h += `<div class="grid g2 sec"><div class="card"><h2>Medicines with the most low or out-of-stock records</h2>${bars(hot, { color: PAL.amber })}<p class="note">Includes derived status for blank records.</p></div>
+  <div class="card"><h2>Days to expiry at snapshot</h2>${bars(buckets)}<p class="note">Expiry_Date − Snapshot_Date for each record.</p></div>
+  <div class="card"><h2>Longest supplier lead times</h2>${bars(lead, { unit: '' })}<p class="note">Supplier_Lead_Time_Days (one fixed value per supplier in this file).${MC.has('supplier') ? '' : ' Supplier names need Supplier Master.'}</p></div>
+  <div class="card"><h2>Data quality and cleaning</h2>${MC.cleaning.filter(c => c.dataset === DS.pharmacy.file).map(c => `<p style="margin:0 0 8px"><b>${esc(c.issue)}.</b> ${esc(c.action)} ${esc(c.impact)}</p>`).join('')}<p class="note">Original CSV is preserved; cleaning is applied to the in-memory working copy. </p><button class="btn ghost sm" id="expClean">Export cleaned copy (CSV)</button></div></div>`;
+  const stPill = r => `<span class="pill p-${r.Stock_Status ? r.Stock_Status.split(' ')[0] : 'blank'}">${esc(r.Stock_Status || 'Blank → ' + r._status)}</span>`;
+  const rcols = [{ k: 'Inventory_Record_ID', label: 'Record' }, { k: 'Medicine_ID', label: 'Medicine', f: lbl }, { k: 'Batch_ID', label: 'Batch' }, { k: 'Snapshot_Date', label: 'Snapshot' }, { k: 'Current_Stock', label: 'Current', r: 1 }, { k: 'Reorder_Level', label: 'Reorder level', r: 1 }, { k: 'Safety_Stock', label: 'Safety', r: 1 }, { k: 'Reorder_Quantity', label: 'Reorder qty', r: 1 }, { k: 'Supplier_ID', label: 'Supplier' }, { k: 'Supplier_Lead_Time_Days', label: 'Lead days', r: 1 }, { k: 'Expected_Arrival', label: 'Arrival if ordered at snapshot', f: r => MC.iso(r._snap + r._lead * MC.DAY) }, { k: 'Stock_Status', label: 'Status', html: stPill, f: r => r.Stock_Status || '' }];
+  h += `<div class="card sec"><h2>Reorder suggestions · ${esc(viewTxt)}</h2>${table('t_rp', rp, rcols, { name: 'pharmacy_reorder_suggestions' })}</div>`;
+  h += `<div class="card sec"><h2>Near-expiry records (≤ ${P.win} days at snapshot)</h2>${table('t_ne', ne, [{ k: 'Inventory_Record_ID', label: 'Record' }, { k: 'Medicine_ID', label: 'Medicine', f: lbl }, { k: 'Batch_ID', label: 'Batch' }, { k: 'Snapshot_Date', label: 'Snapshot' }, { k: 'Expiry_Date', label: 'Expiry' }, { k: 'Days_To_Expiry', label: 'Days left', r: 1, f: r => r._days }, { k: 'Current_Stock', label: 'Stock', r: 1 }, { k: 'Supplier_ID', label: 'Supplier' }], { name: 'pharmacy_near_expiry' })}</div>`;
+  const all = MC.store.pharmacy.cols.map(c => ({ k: c, r: /Stock|Quantity|Level|Days|Adjustment/.test(c) && c !== 'Stock_Status', ...(c === 'Stock_Status' ? { html: stPill, f: r => r.Stock_Status } : {}) }));
+  h += `<div class="card sec"><h2>All filtered inventory records</h2>${table('t_ph', rows, all, { name: 'pharmacy_inventory_filtered' })}</div>`;
+  setTimeout(() => { $('#pView').value = P.view; $('#pStatus').value = P.status; $('#pSup').value = P.supplier; }, 0);
+  return h;
+};
+
+/* ---------- AI Management Assistant ---------- */
+const SUGGEST = ['Which medicines require replenishment in the latest available snapshot?', 'How many inventory records have low stock?', 'Which medicines are nearing expiry within 30 days?', 'Which supplier has the longest lead time?', 'How many inventory records were out of stock in 2025?', 'What is the appointment no-show rate?', 'Which wards had the highest bed occupancy on 30 June 2025?', 'Which insurance provider had the highest denial count?', 'What does the SOP say about expired medicines?'];
+function answerCard(r, extra = '') {
+  const v = r.value == null ? 'null' : fmtU(r.value, r.unit);
+  return `<div class="card ans">${r.function_call ? `<div class="fcall">Function called: <b>${esc(r.function_call.name)}</b>(${esc(JSON.stringify(r.function_call.args))})</div>` : ''}${extra}
+  <div class="note" style="margin:0">${esc(r.metric)} · ${esc(r.reporting_period)}</div><div class="big">${esc(r.unit === 'passage' ? '“' + short(r.value, 400) + '”' : v)}</div>${r.unit && r.unit !== 'passage' && r.value != null ? `<div class="note" style="margin:0">unit: ${esc(r.unit)}</div>` : ''}
+  ${r.breakdown.length ? `<details ${r.breakdown.length <= 8 ? 'open' : ''}><summary>Breakdown (${r.breakdown.length})</summary><div class="scroll" style="max-height:300px"><table><tbody>${r.breakdown.map(b => `<tr><td>${esc(b.label)}</td><td class="r">${esc(fmtN(b.value))}</td><td class="note">${esc(b.note || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+  ${r.insights.filter(Boolean).length ? `<h3 style="margin-top:10px">Findings (from data)</h3><ul>${r.insights.filter(Boolean).map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+  ${r.limitations.length ? `<h3 style="margin-top:10px">Limitations</h3><ul class="note">${r.limitations.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+  <div class="note">Sources: ${esc(r.source_datasets.join(', ') || 'none')}</div>
+  <details><summary>Structured JSON</summary><pre>${esc(JSON.stringify(stripPriv(r), null, 2))}</pre><button class="btn ghost sm" data-copyjson>Copy JSON</button></details></div>`;
+}
+const stripPriv = r => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith('_')));
+async function runQuestion(q) {
+  chat.push({ q, pending: true }); renderChat();
+  const item = chat[chat.length - 1];
+  if (UI.mode === 'ai' && AI) {
+    try { item.r = await askAI(q); item.ai = true; } catch (e) { item.r = MC.ask(q, F); item.err = 'AI call failed (' + (e && (e.code || e.message)) + '); answered with the local function router instead.'; }
+  } else item.r = MC.ask(q, F);
+  item.pending = false; renderChat();
+}
+function renderChat() {
+  const el = $('#chatLog'); if (!el) return;
+  el.innerHTML = chat.map((c, i) => `<div class="msg q">${esc(c.q)}</div>${c.pending ? '<div class="card note">Calculating…</div>' : `<div data-i="${i}">${c.err ? `<div class="warnbox">${esc(c.err)}</div>` : ''}${answerCard(c.r, c.ai ? '<span class="tag live">Answered by Gemini using the app functions</span> ' : '')}${c.calls ? `<details><summary>Raw function results (${c.calls.length})</summary><pre>${esc(JSON.stringify(c.calls.map(stripPriv), null, 2))}</pre></details>` : ''}</div>`}`).join('') || '<p class="note">Ask a question or pick one below. Every number is calculated by an application function from the loaded CSVs; questions whose data is not connected return null with an explanation.</p>';
+  el.lastElementChild && el.lastElementChild.scrollIntoView({ block: 'nearest' });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-copyjson]'); if (b) { copy(b.previousElementSibling.textContent); } });
+
+const SYSTEM = `You are MetroCare Healthcare Intelligence Assistant, an AI-powered hospital management analytics assistant.
+You support hospital leadership, operations managers, clinical department heads, pharmacy managers, revenue cycle managers and administrative teams.
+DATA RULES
+1. Use only supplied MetroCare data for numerical answers.
+2. Never invent counts, revenue, percentages or operational metrics.
+3. State the reporting period.
+4. Distinguish unique patients from transaction counts.
+5. Apply the correct aggregation grain and avoid double counting in joins.
+6. Explain missing or unavailable information.
+7. Do not describe historical data as live hospital status.
+8. Do not expose patient-level personal information in management summaries.
+9. Separate data-supported findings from recommendations.
+10. If a calculation cannot be completed, return null for the value and explain why.
+OUTPUT FIELDS
+Return structured JSON with:
+query, reporting_period, metric, value, unit, breakdown, insights, limitations, source_datasets.
+You are an analytics assistant, not a clinical diagnostic system. Do not make patient-specific treatment decisions.`;
+const STR = { type: 'string' };
+const FN_DECL = [
+  { name: 'calculate_hospital_kpi', description: 'Calculate a defined hospital KPI from MetroCare transaction tables with optional filters. No-show rate = No-Show / (Completed + No-Show), cancelled excluded.', parameters: { type: 'object', properties: { kpi_name: { type: 'string', enum: Object.keys(MC.KPI) }, start_date: { ...STR, description: 'YYYY-MM-DD' }, end_date: { ...STR, description: 'YYYY-MM-DD' }, department_id: STR, doctor_id: STR }, required: ['kpi_name'] } },
+  { name: 'get_bed_occupancy', description: 'Point-in-time bed occupancy for a historical date and optional department/ward. Uses occupancy intervals that include the date; denominator is eligible active beds.', parameters: { type: 'object', properties: { reporting_date: { ...STR, description: 'YYYY-MM-DD' }, department_id: STR, ward_id: STR } } },
+  { name: 'get_ot_utilisation', description: 'OT procedure volume, completed duration, delays and ESTIMATED utilisation using documented capacity assumptions.', parameters: { type: 'object', properties: { start_date: STR, end_date: STR, ot_unit_id: STR, hours_per_day: { type: 'number' }, exclude_sundays: { type: 'boolean' } } } },
+  { name: 'get_claims_summary', description: 'Insurance claim statuses, denials by provider/reason and TAT for resolved claims only.', parameters: { type: 'object', properties: { metric: { type: 'string', enum: ['summary', 'denied_count', 'provider_denials', 'avg_tat'] }, provider: STR, status: STR, start_date: STR, end_date: STR } } },
+  { name: 'get_pharmacy_stock', description: 'Pharmacy stock, low/out-of-stock, near-expiry, replenishment and supplier lead time, relative to each record\'s Snapshot_Date (historical, not live).', parameters: { type: 'object', properties: { metric: { type: 'string', enum: ['stock_summary', 'low_stock', 'out_of_stock', 'near_expiry', 'replenishment', 'supplier_lead_time'] }, medicine_id: STR, medicine_name: STR, supplier_id: STR, stock_status: STR, snapshot_date: STR, start_date: STR, end_date: STR, expiry_window_days: { type: 'number' }, view: { type: 'string', enum: ['all', 'latest_snapshot_date', 'latest_per_medicine'] } } } },
+  { name: 'search_documents', description: 'Search uploaded SOP/policy documents and return the supporting passage with document name and section.', parameters: { type: 'object', properties: { query: STR }, required: ['query'] } }
+];
+async function askAI(q) {
+  const calls = [];
+  const slim = r => { const o = stripPriv(r); o.breakdown = (o.breakdown || []).slice(0, 30); return o; };
+  const prompt = `Connected datasets: ${Object.keys(DS).filter(MC.has).map(k => DS[k].file).join(', ') || 'none'}.\nDashboard filters: ${JSON.stringify(KF())}.\nAlways call a function for any number. Then reply with ONLY one JSON object with exactly these fields: query, reporting_period, metric, value, unit, breakdown (array of {label, value, note}), insights (array of strings), limitations (array), source_datasets (array). Copy numbers exactly from function results.\n\nQuestion: ${q}`;
+  /* Gemini function-calling loop. The model runs on the server (API key stays there);
+     the functions run here in the browser on the loaded CSVs. */
+  const contents = [{ role: 'user', parts: [{ text: prompt }] }];
+  let text = '';
+  for (let round = 0; round < 8; round++) {
+    const out = await AI.generate(contents);
+    const parts = (out.content && out.content.parts) || [];
+    contents.push({ role: 'model', parts });
+    const fcs = parts.filter(p => p.functionCall);
+    if (!fcs.length) { text = parts.filter(p => p.text && !p.thought).map(p => p.text).join(''); break; }
+    contents.push({ role: 'user', parts: fcs.map(p => {
+      const { name, args, id } = p.functionCall;
+      let response;
+      if (MC.FN[name]) { const r = MC.FN[name](args || {}, q); calls.push(r); response = slim(r); }
+      else response = { error: 'Unknown function: ' + name };
+      return { functionResponse: id ? { id, name, response } : { name, response } };
+    }) });
+  }
+  if (!text) text = '{}';
+  const m = text.match(/\{[\s\S]*\}/); let j;
+  try { j = JSON.parse(m[0]); } catch { j = { metric: 'Free-text answer', value: null, insights: [text], limitations: ['Model did not return valid JSON.'] }; }
+  const r = MC.result({ query: q, period: j.reporting_period, metric: j.metric, value: j.value, unit: j.unit, breakdown: Array.isArray(j.breakdown) ? j.breakdown.map(b => typeof b === 'object' ? b : { label: String(b), value: '' }) : [], insights: j.insights, limitations: j.limitations, sources: j.source_datasets, call: calls[0] ? calls[0].function_call : null });
+  chat[chat.length - 1].calls = calls; return r;
+}
+
+
+/* Workflows (Lab E) */
+function wfBrief() {
+  const a = { start_date: F.start || undefined, end_date: F.end || undefined };
+  const items = [
+    ['Appointments', MC.FN.calculate_hospital_kpi({ kpi_name: 'appointment_count', ...KF() })], ['No-show rate', MC.FN.calculate_hospital_kpi({ kpi_name: 'no_show_rate', ...KF() })],
+    ['Admissions', MC.FN.calculate_hospital_kpi({ kpi_name: 'admission_count', ...KF() })], ['ED visits', MC.FN.calculate_hospital_kpi({ kpi_name: 'ed_visits', ...KF() })],
+    ['Bed occupancy (latest date)', MC.FN.get_bed_occupancy({ reporting_date: UI.bedDate || undefined })], ['Gross revenue', MC.FN.calculate_hospital_kpi({ kpi_name: 'gross_revenue', ...KF() })],
+    ['Outstanding amount', MC.FN.calculate_hospital_kpi({ kpi_name: 'outstanding_amount', ...KF() })], ['Denied claims', MC.FN.get_claims_summary({ ...a, metric: 'denied_count' })],
+    ['Pharmacy low-stock records', MC.FN.get_pharmacy_stock({ ...a, metric: 'low_stock' })], ['Pharmacy out-of-stock records', MC.FN.get_pharmacy_stock({ ...a, metric: 'out_of_stock' })],
+    ['Replenishment needed, latest snapshot', MC.FN.get_pharmacy_stock({ ...a, metric: 'replenishment' })], ['Records ≤ 30 days to expiry', MC.FN.get_pharmacy_stock({ ...a, metric: 'near_expiry', expiry_window_days: 30 })],
+    ['Staff attendance rate', MC.FN.calculate_hospital_kpi({ kpi_name: 'attendance_rate', ...KF() })]];
+  const ok = items.filter(x => x[1].value != null), na = items.filter(x => x[1].value == null);
+  return { title: 'Leadership briefing', rows: items, html: `<p class="sub" style="margin-bottom:8px">Period: ${esc(F.start || 'start of data')} to ${esc(F.end || 'end of data')}. Only metrics supported by connected data are reported.</p>
+  <h3>Data-supported indicators</h3><table><thead><tr><th>Metric</th><th class="r">Value</th><th>Period</th><th>Source</th></tr></thead><tbody>${ok.map(([l, r]) => `<tr><td>${esc(l)}</td><td class="r">${esc(fmtU(r.value, r.unit))}</td><td class="note">${esc(r.reporting_period)}</td><td class="src">${esc(r.source_datasets.join(', '))}</td></tr>`).join('') || '<tr><td colspan="4">No connected data.</td></tr>'}</tbody></table>
+  ${na.length ? `<h3>Not reported (source not connected)</h3><p class="note">${na.map(([l, r]) => esc(l) + ' – ' + esc(r.source_datasets.join(', '))).join('; ')}</p>` : ''}
+  <h3>Recommendations (for management review, not data findings)</h3><ul class="note"><li>Review the replenishment list against current physical stock before ordering; snapshots are historical.</li><li>Connect the remaining MetroCare files to complete the operational and financial sections of this briefing.</li></ul>` };
+}
+function wfGeneric(title, rs) { return { title, rows: rs.map(r => [r.metric, r]), html: rs.map(r => answerCard(r)).join('') }; }
+const WF = {
+  brief: wfBrief,
+  beds: () => wfGeneric('Bed capacity alert', [MC.FN.get_bed_occupancy({ reporting_date: $('#wfDate')?.value || '2025-06-30' })]),
+  ot: () => wfGeneric('OT performance alert', [MC.FN.get_ot_utilisation({ start_date: F.start || undefined, end_date: F.end || undefined, hours_per_day: UI.otHours, exclude_sundays: UI.otSun })]),
+  claims: () => wfGeneric('Claims-denial summary', [MC.FN.get_claims_summary({ metric: 'provider_denials', start_date: F.start || undefined, end_date: F.end || undefined }), MC.FN.get_claims_summary({ metric: 'denied_count', start_date: F.start || undefined, end_date: F.end || undefined }), MC.FN.get_claims_summary({ metric: 'avg_tat', start_date: F.start || undefined, end_date: F.end || undefined })]),
+  pharm: () => wfGeneric('Pharmacy and workforce summary', [MC.FN.get_pharmacy_stock({ metric: 'replenishment', view: 'latest_snapshot_date', start_date: F.start || undefined, end_date: F.end || undefined }), MC.FN.get_pharmacy_stock({ metric: 'near_expiry', expiry_window_days: 30, start_date: F.start || undefined, end_date: F.end || undefined }), MC.FN.get_pharmacy_stock({ metric: 'supplier_lead_time' }), MC.FN.calculate_hospital_kpi({ kpi_name: 'attendance_rate', ...KF() }), MC.FN.calculate_hospital_kpi({ kpi_name: 'overtime_by_department', ...KF() })])
+};
+let lastWF = null;
+function wfText(w) { return `${w.title}\nPeriod: ${F.start || 'start'} to ${F.end || 'end'} (historical)\n\n` + w.rows.map(([l, r]) => `${l}: ${r.value == null ? 'unavailable' : fmtU(r.value, r.unit)} | ${r.reporting_period} | ${r.source_datasets.join(', ')}${r.value == null ? ' | ' + (r.limitations[0] || '') : ''}`).join('\n'); }
+S.assistant = () => {
+  let h = head('AI management assistant', 'Questions are routed to application functions that calculate from the loaded CSVs. Answers follow the workbook\'s structured JSON schema.', '');
+  h += `<div class="tabs" role="tablist">${[['chat', 'Ask'], ['wf', 'Management workflows'], ['docs', 'Documents (grounding)']].map(([k, l]) => `<button data-tab="${k}" class="${UI.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (UI.tab === 'chat') {
+    h += `<div class="toolbar"><label>Answer engine<select id="mode"><option value="local">Local function router (deterministic)</option><option value="ai" ${AI ? '' : 'disabled'}>Gemini with function calling${AI ? ' (' + esc(AI.model) + ')' : ' (no GEMINI_API_KEY on the server)'}</option></select></label><button class="btn ghost sm" id="clearChat">Clear</button></div>
+    <div class="chat" id="chatLog"></div><div class="chips">${SUGGEST.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <form class="askbar" id="askForm"><input id="askIn" placeholder="Ask about stock, expiry, reorder, appointments, beds, OT, claims…" aria-label="Question" autocomplete="off"><button class="btn">Ask</button></form>`;
+    setTimeout(() => { $('#mode').value = UI.mode; renderChat(); }, 0);
+  } else if (UI.tab === 'wf') {
+    h += histWarn + `<div class="toolbar"><button class="btn" data-wf="brief">Leadership briefing</button><label>Bed alert date<input type="date" id="wfDate" value="2025-06-30"></label><button class="btn ghost" data-wf="beds">Bed capacity alert</button><button class="btn ghost" data-wf="ot">OT performance alert</button><button class="btn ghost" data-wf="claims">Claims-denial summary</button><button class="btn ghost" data-wf="pharm">Pharmacy and workforce</button></div><div id="wfOut">${lastWF ? wfBlock(lastWF) : '<p class="note">Pick a workflow. Each uses the global date filter.</p>'}</div>`;
+  } else {
+    h += `<div class="warnbox">The MetroCare ZIP contains no policy documents. Upload authorised training copies or clearly labelled sample policies (.txt, .md, .html or .docx). Answers quote the matching passage with document and section; if nothing matches, the assistant says it cannot find the information.</div>
+    <div class="drop" id="docDrop" tabindex="0">Drop SOP / policy files here or click to choose<input type="file" id="docIn" multiple accept=".txt,.md,.html,.htm,.docx" hidden></div>
+    <div class="card sec"><h2>Uploaded documents</h2>${MC.docs.length ? `<table><thead><tr><th>Document</th><th class="r">Sections / passages</th><th class="r">Characters</th></tr></thead><tbody>${MC.docs.map(d => `<tr><td>${esc(d.name)}</td><td class="r">${new Set(d.chunks.map(c => c.section)).size} / ${d.chunks.length}</td><td class="r">${fmtN(d.chars)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">None uploaded yet.</p>'}</div>
+    <form class="askbar" id="docForm"><input id="docQ" placeholder="e.g. What is the documented process for expired medicines?"><button class="btn">Search documents</button></form><div id="docOut"></div>`;
+  }
+  return h;
+};
+const wfBlock = w => `<div class="card brief"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">${esc(w.title)}</h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="wfCopy">Copy text</button><button class="btn sm" id="wfExport">Export CSV</button></span></div>${w.html}</div>`;
+
+/* ---------- Test log (Lab F) ---------- */
+const TESTS = [['Q01', 'Patient', 'How many unique patients are registered?', 'Patient Master'], ['Q02', 'Patient', 'How many patients are registered in each city?', 'Patient Master'], ['Q03', 'Patient', 'What is the patient distribution by gender?', 'Patient Master'], ['Q04', 'Appointment', 'Which departments have the most appointments?', 'Appointments + Department'], ['Q05', 'Appointment', 'What is the appointment no-show rate?', 'Appointments'], ['Q06', 'Clinical', 'How many encounters are recorded?', 'Encounter Master'], ['Q07', 'Clinical', 'How many IPD encounters are recorded?', 'Encounter Master'], ['Q08', 'Clinical', 'What is the average length of stay?', 'Admissions'], ['Q09', 'Clinical', 'What is the 30-day readmission rate?', 'Admissions'], ['Q10', 'Beds', 'What was bed occupancy on 2025-06-30?', 'Bed Master + Occupancy'], ['Q11', 'Beds', 'Which ward had the highest occupancy on 2025-06-30?', 'Bed Master + Occupancy'], ['Q12', 'Emergency', 'How many ED visits were recorded?', 'ED Transactions'], ['Q13', 'Emergency', 'What was the average ED waiting time?', 'ED Transactions'], ['Q14', 'Emergency', 'What percentage of ED visits resulted in admission?', 'ED + Admissions'], ['Q15', 'OT', 'Which OT performed the most procedures?', 'OT Transactions'], ['Q16', 'OT', 'What was the average completed procedure duration?', 'OT Transactions'], ['Q17', 'OT', 'Which OT had the highest estimated utilisation?', 'OT Master + OT Transactions'], ['Q18', 'Finance', 'What was the total gross revenue?', 'Billing'], ['Q19', 'Finance', 'What was the total net revenue?', 'Billing'], ['Q20', 'Finance', 'What is the outstanding amount?', 'Billing'], ['Q21', 'Finance', 'What was the average bill value?', 'Billing'], ['Q22', 'Insurance', 'How many insurance claims were denied?', 'Insurance Claims'], ['Q23', 'Insurance', 'Which provider had the highest denial count?', 'Insurance Claims'], ['Q24', 'Insurance', 'What was the average claim TAT?', 'Insurance Claims'], ['Q25', 'Pharmacy', 'How many medicines/records have low stock?', 'Pharmacy Inventory'], ['Q26', 'Pharmacy', 'Which medicines are nearing expiry?', 'Pharmacy Inventory'], ['Q27', 'Pharmacy', 'Which supplier has the longest lead time?', 'Supplier Master'], ['Q28', 'Workforce', 'How many active staff members are there?', 'Staff Master'], ['Q29', 'Workforce', 'What is the staff attendance rate?', 'Staff Roster'], ['Q30', 'Workforce', 'Which department has the highest overtime hours?', 'Staff Roster']]
+  .map(([id, area, q, src]) => ({ id, area, q, src, exp: '', ai: '', diff: '', status: '', notes: '' }));
+/* Expected results calculated independently in Python/pandas from MetroCare_Pharmacy_Inventory.csv (see expected_results.py). */
+const PRE = { Q25: ['326', 'pandas: (Stock_Status == "Low Stock").sum() = 326 records across 94 medicines; 7 blank-status records also meet the rule (not counted).'], Q26: ['368', 'pandas: records with 0 ≤ Expiry_Date − Snapshot_Date ≤ 90 days = 368 (95 medicines). Window of 90 days defined before testing.'], Q27: ['SUP012', 'pandas: max Supplier_Lead_Time_Days by Supplier_ID = SUP012 (14 days). Read from inventory file because Supplier Master was not supplied.'] };
+TESTS.forEach(t => { if (PRE[t.id]) { t.exp = PRE[t.id][0]; t.notes = PRE[t.id][1]; } });
+const TOPQ = ['Q02', 'Q03', 'Q04', 'Q11', 'Q15', 'Q17', 'Q23', 'Q27', 'Q30'];
+let TOL = 0.01;
+function runTests() {
+  TESTS.forEach(t => {
+    const r = MC.ask(t.q, {}); let v = r.value;
+    if (['Q02', 'Q03'].includes(t.id)) v = r.breakdown.map(b => `${b.label}: ${b.value}`).slice(0, 6).join('; ') || null;
+    if (t.id === 'Q11') v = r.breakdown[3]?.label ?? null;
+    if (t.id === 'Q15') { const b = [...r.breakdown].sort((a, c) => (c.completed || 0) - (a.completed || 0))[0]; v = r.value == null ? null : b?.label ?? null; }
+    if (t.id === 'Q17') v = r.value == null ? null : r.breakdown[0]?.label ?? null;
+    if (t.id === 'Q16' && r.value != null) { const b = r.breakdown; const tot = b.reduce((s, x) => s + (x.avgDur * x.completed || 0), 0), n = b.reduce((s, x) => s + x.completed, 0); v = MC.round(tot / n, 2); }
+    t.ai = v == null ? 'null' : String(v); t.fn = r.function_call ? r.function_call.name : '';
+    t.lim = r.value == null ? (r.limitations[0] || '') : '';
+    grade(t);
+  });
+}
+function grade(t) {
+  const e = String(t.exp).trim(), a = String(t.ai).trim();
+  if (a === 'null' || a === '') { t.status = 'Review'; t.diff = 'No AI value'; if (!t.notes || t.notes.startsWith('Source not')) t.notes = 'Source not connected: ' + (t.lim || ''); return; }
+  if (!e) { t.status = 'Review'; t.diff = 'Enter expected result'; return; }
+  const ne = +e.replace(/[,%₹]/g, ''), na = +a.replace(/[,%₹]/g, '');
+  if (!isNaN(ne) && !isNaN(na)) { const d = na - ne; const isCount = Number.isInteger(ne) && Number.isInteger(na) && !/\./.test(e); t.diff = MC.round(d, 4); t.status = (isCount ? d === 0 : Math.abs(d) <= TOL) ? 'Pass' : 'Fail'; }
+  else { t.diff = MC.norm(e) === MC.norm(a) ? 0 : 'Text differs'; t.status = MC.norm(e) === MC.norm(a) ? 'Pass' : 'Fail'; }
+}
+/* ================= render & events ================= */
+function render() {
+  const id = location.hash.slice(1) || 'overview'; const fn = S[id] || S.overview;
+  charts.length = 0; Object.keys(tables).forEach(k => delete tables[k]);
+  $('#main').innerHTML = fn(); renderNav(); mountCharts();
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'pView') { P.view = t.value; render(); } else if (t.id === 'pStatus') { P.status = t.value; render(); } else if (t.id === 'pSup') { P.supplier = t.value; render(); }
+  else if (t.id === 'pWin') { P.win = Math.max(1, +t.value || 90); render(); } else if (t.id === 'pQ') { P.q = t.value.trim(); render(); }
+  else if (t.id === 'bedDate') { UI.bedDate = t.value; render(); } else if (t.id === 'otHours') { UI.otHours = Math.max(1, +t.value || 8); render(); } else if (t.id === 'otSun') { UI.otSun = t.value === '1'; render(); }
+  else if (t.id === 'mode') UI.mode = t.value; else if (t.id === 'tol') { TOL = +t.value || 0; TESTS.forEach(x => x.ai && grade(x)); render(); }
+  else if (t.id === 'dataIn') handleFiles(t.files); else if (t.id === 'docIn') handleDocs(t.files);
+});
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.exp !== undefined) { const t = TESTS[+e.target.dataset.exp]; t.exp = e.target.textContent.trim(); } });
+document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.exp !== undefined) { const t = TESTS[+e.target.dataset.exp]; if (t.ai) { grade(t); render(); } } });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-wf],.drop'); if (!t) return;
+  if (t.dataset.tab) { UI.tab = t.dataset.tab; render(); }
+  else if (t.dataset.sug) runQuestion(t.dataset.sug);
+  else if (t.id === 'clearChat') { chat.length = 0; renderChat(); }
+  else if (t.dataset.wf) { lastWF = WF[t.dataset.wf](); UI.tab = 'wf'; if (location.hash !== '#assistant') { location.hash = 'assistant'; } else render(); }
+  else if (t.id === 'wfCopy' && lastWF) copy(wfText(lastWF));
+  else if (t.id === 'wfExport' && lastWF) saveFile(lastWF.title.toLowerCase().replace(/\W+/g, '_') + '.csv', toCSV(lastWF.rows.map(([l, r]) => ({ metric: l, value: r.value == null ? '' : typeof r.value === 'object' ? JSON.stringify(r.value) : r.value, unit: r.unit, reporting_period: r.reporting_period, source_datasets: r.source_datasets.join('; '), limitations: r.limitations.join(' | ') })), ['metric', 'value', 'unit', 'reporting_period', 'source_datasets', 'limitations']));
+  else if (t.id === 'runTests') { runTests(); render(); toast('Ran 30 questions through the local function router'); }
+  else if (t.id === 'expTests') saveFile('metrocare_test_log.csv', toCSV(TESTS.map(x => ({ Test_ID: x.id, Area: x.area, User_Question: x.q, Required_Source: x.src, Expected_Result: x.exp, AI_Result: x.ai, Difference: x.diff, Accuracy_Status: x.status, Notes: x.notes })), ['Test_ID', 'Area', 'User_Question', 'Required_Source', 'Expected_Result', 'AI_Result', 'Difference', 'Accuracy_Status', 'Notes']));
+  else if (t.id === 'dataDrop') $('#dataIn').click(); else if (t.id === 'docDrop') $('#docIn').click();
+  else if (t.id === 'expClean') { const cols = MC.store.pharmacy.cols.concat(['Stock_Status_Clean', 'Status_Source']); saveFile('MetroCare_Pharmacy_Inventory_CLEANED_COPY.csv', toCSV(MC.store.pharmacy.rows.map(r => ({ ...r, Stock_Status_Clean: r._status, Status_Source: r._derived ? 'Derived (blank in source)' : 'Recorded' })), cols)); }
+  else if (t.dataset.copy) copy(t.dataset.copy === 'sys' ? SYSTEM : JSON.stringify(FN_DECL, null, 2));
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'askForm') { e.preventDefault(); const v = $('#askIn').value.trim(); if (v) { $('#askIn').value = ''; runQuestion(v); } }
+  if (e.target.id === 'docForm') { e.preventDefault(); const v = $('#docQ').value.trim(); if (v) $('#docOut').innerHTML = answerCard(MC.FN.search_documents({ query: v }, v)); }
+});
+['dragover', 'dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+  const d = e.target.closest && e.target.closest('.drop'); if (!d) return; e.preventDefault();
+  d.classList.toggle('over', ev === 'dragover'); if (ev === 'drop') (d.id === 'docDrop' ? handleDocs : handleFiles)(e.dataTransfer.files);
+}));
+
+/* ================= loading ================= */
+let zipLib = null;
+function loadZipLib() { if (window.JSZip) return Promise.resolve(window.JSZip); return zipLib || (zipLib = new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = () => ok(window.JSZip); s.onerror = () => bad(new Error('Could not load the ZIP reader; extract the ZIP and drop the CSV files instead.')); document.head.appendChild(s); })); }
+async function handleFiles(list) {
+  const loaded = [], skipped = [];
+  for (const f of [...list]) {
+    try {
+      if (/\.zip$/i.test(f.name)) { const Z = await loadZipLib(); const z = await Z.loadAsync(f); for (const n of Object.keys(z.files)) { if (!/\.csv$/i.test(n) || z.files[n].dir) continue; const k = MC.matchFile(n.split('/').pop()); if (k) { MC.load(k, await z.files[n].async('string'), 'uploaded'); loaded.push(DS[k].file); } else skipped.push(n); } }
+      else { const k = MC.matchFile(f.name); if (k) { MC.load(k, await f.text(), 'uploaded'); loaded.push(DS[k].file); } else skipped.push(f.name); }
+    } catch (e) { skipped.push(f.name + ' (' + e.message + ')'); }
+  }
+  fillFilters(); render();
+  toast('', `Loaded ${loaded.length} file(s).${skipped.length ? ' Not recognised: ' + esc(skipped.join(', ')) : ''}`);
+}
+async function docxText(f) { const Z = await loadZipLib(); const z = await Z.loadAsync(f); const x = await z.file('word/document.xml').async('string'); return x.split(/<\/w:p>/).map(p => { const t = (p.match(/<w:t[^>]*>[^<]*<\/w:t>/g) || []).map(s => s.replace(/<[^>]+>/g, '')).join(''); return /<w:pStyle w:val="(Heading|Title)/.test(p) && t ? '# ' + t : t; }).join('\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'"); }
+async function handleDocs(list) {
+  let n = 0;
+  for (const f of [...list]) {
+    try {
+      let t = /\.docx$/i.test(f.name) ? await docxText(f) : await f.text();
+      if (/\.html?$/i.test(f.name)) { const d = new DOMParser().parseFromString(t, 'text/html'); d.querySelectorAll('h1,h2,h3,h4').forEach(h => h.textContent = '\n# ' + h.textContent + '\n'); d.querySelectorAll('p,li,br,div,tr').forEach(p => p.append('\n')); t = d.body.textContent; }
+      MC.addDocument(f.name, t); n++;
+    } catch (e) { toast('Could not read ' + f.name + ': ' + e.message); }
+  }
+  render(); if (n) toast(`Indexed ${n} document(s)`);
+}
+
+/* ================= boot ================= */
+$('#main').innerHTML = '<div class="card"><h2>Loading MetroCare datasets…</h2><p class="note">18 CSV files bundled with the app.</p></div>';
+(async () => {
+  const res = await Promise.allSettled(Object.keys(DS).map(async k => { const r = await fetch('data/' + DS[k].file); if (!r.ok) throw new Error(DS[k].file); MC.load(k, await r.text(), 'bundled'); }));
+  const failed = res.filter(x => x.status === 'rejected').map(x => x.reason && x.reason.message);
+  fillFilters(); render();
+  if (failed.length) toast('Could not load: ' + failed.join(', ') + '. Open the app through its server (npm run dev), not as a local file.');
+})();
+const FN_DECL_GEMINI = FN_DECL.map(d => ({ name: d.name, description: d.description, parametersJsonSchema: d.parameters || { type: 'object', properties: {} } }));
+(async () => { try {
+  const hr = await fetch('/api/health'); const hj = await hr.json();
+  if (hj && hj.gemini) {
+    AI = { model: hj.model, generate: async contents => {
+      const r = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents, systemInstruction: SYSTEM, functionDeclarations: FN_DECL_GEMINI }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      return j;
+    } };
+    render();
+  }
+} catch (e) { /* no server (file opened directly): local router only */ } })();
+}
+
+</script>
+</body>
+</html>

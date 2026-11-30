@@ -1,0 +1,9 @@
+OT_Unit_ID,OT_Name,OT_Category,Department_ID,Daily_Capacity_Hours,Operating_Status
+OT01,Operation Theatre 1,General,D001,16,Operational
+OT02,Operation Theatre 2,Cardiac,D002,16,Operational
+OT03,Operation Theatre 3,General,D003,16,Operational
+OT04,Operation Theatre 4,Cardiac,D004,16,Operational
+OT05,Operation Theatre 5,Neuro,D005,16,Operational
+OT06,Operation Theatre 6,Neuro,D006,16,Operational
+OT07,Operation Theatre 7,Neuro,D007,16,Operational
+OT08,Operation Theatre 8,Orthopedic,D008,16,Operational
